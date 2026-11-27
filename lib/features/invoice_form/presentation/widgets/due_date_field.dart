@@ -25,8 +25,11 @@ class DueDateField extends StatelessWidget {
           onTap: onTap,
           child: Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 22, color: AppColors.primary),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 22,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: 12),
               Text(
                 AppDateFormatter.full(date, strings.locale.languageCode),

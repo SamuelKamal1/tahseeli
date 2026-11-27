@@ -7,19 +7,19 @@ import '../../../../core/widgets/directional_chevron.dart';
 import '../../../../core/widgets/field_error_text.dart';
 import '../../../../core/widgets/field_label.dart';
 import '../../../../core/widgets/form_box.dart';
-import '../../domain/client.dart';
+import '../../domain/entities/client.dart';
 
 class ClientPickerField extends StatelessWidget {
   const ClientPickerField({
     super.key,
     required this.selected,
     required this.onTap,
-    this.showError = false,
+    this.errorText,
   });
 
   final Client? selected;
   final VoidCallback onTap;
-  final bool showError;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class ClientPickerField extends StatelessWidget {
         FieldLabel(strings.client),
         FormBox(
           height: AppDimens.fieldHeight,
-          hasError: showError,
+          hasError: errorText != null,
           onTap: onTap,
           child: Row(
             children: [
@@ -51,7 +51,7 @@ class ClientPickerField extends StatelessWidget {
             ],
           ),
         ),
-        if (showError) FieldErrorText(strings.clientRequired),
+        if (errorText != null) FieldErrorText(errorText!),
       ],
     );
   }

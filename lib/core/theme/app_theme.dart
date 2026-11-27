@@ -6,17 +6,18 @@ abstract final class AppTheme {
   static const fontFamily = 'Rubik';
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      secondary: AppColors.secondary,
-      error: AppColors.destructive,
-      surface: AppColors.card,
-      onSurface: AppColors.foreground,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.primary,
+          onPrimary: AppColors.onPrimary,
+          secondary: AppColors.secondary,
+          error: AppColors.destructive,
+          surface: AppColors.card,
+          onSurface: AppColors.foreground,
+        );
 
     return ThemeData(
       useMaterial3: true,

@@ -6,8 +6,13 @@ import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/widgets/back_icon_button.dart';
 
 class InvoiceFormHeader extends StatelessWidget {
-  const InvoiceFormHeader({super.key, required this.onBack});
+  const InvoiceFormHeader({
+    super.key,
+    required this.title,
+    required this.onBack,
+  });
 
+  final String title;
   final VoidCallback onBack;
 
   @override
@@ -15,14 +20,18 @@ class InvoiceFormHeader extends StatelessWidget {
     final strings = AppStrings.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppDimens.screenPadding, 8, AppDimens.screenPadding, 12),
+        AppDimens.screenPadding,
+        8,
+        AppDimens.screenPadding,
+        12,
+      ),
       child: Row(
         children: [
           BackIconButton(onPressed: onBack, tooltip: strings.back),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              strings.newInvoice,
+              title,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,

@@ -4,10 +4,14 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed});
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +26,7 @@ class PrimaryButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
           ),
-          textStyle: Theme.of(context)
-              .textTheme
-              .labelLarge
+          textStyle: Theme.of(context).textTheme.labelLarge
               ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         child: Text(label),

@@ -13,8 +13,11 @@ class FieldErrorText extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(top: 5),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              size: 16, color: AppColors.destructive),
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 16,
+            color: AppColors.destructive,
+          ),
           const SizedBox(width: 5),
           Flexible(
             child: Text(

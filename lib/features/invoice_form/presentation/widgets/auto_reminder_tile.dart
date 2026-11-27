@@ -37,7 +37,10 @@ class AutoReminderTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   strings.autoReminderHint,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.muted,
+                  ),
                 ),
               ],
             ),

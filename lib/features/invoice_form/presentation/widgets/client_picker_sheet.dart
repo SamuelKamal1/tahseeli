@@ -3,29 +3,31 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
-import '../../domain/client.dart';
+import '../../domain/entities/client.dart';
 import 'client_list_tile.dart';
+import 'client_picker_result.dart';
 
-/// Bottom sheet listing clients. Pops with the chosen [Client].
+/// Bottom sheet listing clients, with a row to add a new one.
 class ClientPickerSheet extends StatelessWidget {
   const ClientPickerSheet({super.key, required this.clients, this.selectedId});
 
   final List<Client> clients;
-  final String? selectedId;
+  final int? selectedId;
 
-  static Future<Client?> show(
+  static Future<ClientPickerResult?> show(
     BuildContext context, {
     required List<Client> clients,
-    String? selectedId,
+    int? selectedId,
   }) {
-    return showModalBottomSheet<Client>(
+    return showModalBottomSheet<ClientPickerResult>(
       context: context,
       backgroundColor: AppColors.card,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => ClientPickerSheet(clients: clients, selectedId: selectedId),
+      builder: (_) =>
+          ClientPickerSheet(clients: clients, selectedId: selectedId),
     );
   }
 
@@ -35,7 +37,11 @@ class ClientPickerSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-            AppDimens.screenPadding, 16, AppDimens.screenPadding, 12),
+          AppDimens.screenPadding,
+          16,
+          AppDimens.screenPadding,
+          12,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,29 +61,38 @@ class ClientPickerSheet extends StatelessWidget {
                   return ClientListTile(
                     client: client,
                     selected: client.id == selectedId,
-                    onTap: () => Navigator.of(context).pop(client),
+                    onTap: () =>
+                        Navigator.of(context).pop(ClientPicked(client)),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 12),
-            // Adding a client is its own feature; shown disabled until then.
-            Opacity(
-              opacity: 0.5,
-              child: Row(
-                children: [
-                  const Icon(Icons.add_circle_outline_rounded,
-                      color: AppColors.primary),
-                  const SizedBox(width: 10),
-                  Text(
-                    strings.addNewClient,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.greenText,
+            const SizedBox(height: 8),
+            InkWell(
+              borderRadius: BorderRadius.circular(AppDimens.fieldRadius),
+              onTap: () =>
+                  Navigator.of(context).pop(const AddNewClientRequested()),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppDimens.minTouch,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: AppColors.primary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Text(
+                      strings.addNewClient,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.greenText,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

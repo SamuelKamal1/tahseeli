@@ -36,7 +36,20 @@ class AppStrings {
   String get back => _t('back');
   String get chooseClient => _t('chooseClient');
   String get addNewClient => _t('addNewClient');
-  String get invoiceSavedPreview => _t('invoiceSavedPreview');
+  String get editInvoice => _t('editInvoice');
+  String get amountInvalid => _t('amountInvalid');
+  String get invoiceSaved => _t('invoiceSaved');
+  String get saveFailed => _t('saveFailed');
+  String get loadFailed => _t('loadFailed');
+  String get retry => _t('retry');
+  String get newClient => _t('newClient');
+  String get clientName => _t('clientName');
+  String get clientNameRequired => _t('clientNameRequired');
+  String get whatsappOptional => _t('whatsappOptional');
+  String get whatsappInvalid => _t('whatsappInvalid');
+  String get addClientFailed => _t('addClientFailed');
+  String get add => _t('add');
+  String get cancel => _t('cancel');
 
   static const _values = <String, Map<String, String>>{
     'ar': {
@@ -58,7 +71,20 @@ class AppStrings {
       'back': 'رجوع',
       'chooseClient': 'اختار العميل',
       'addNewClient': 'إضافة عميل جديد',
-      'invoiceSavedPreview': 'معاينة فقط: الحفظ هيشتغل في مرحلة الـ Logic',
+      'editInvoice': 'تعديل الفاتورة',
+      'amountInvalid': 'المبلغ غير صحيح',
+      'invoiceSaved': 'اتحفظت الفاتورة',
+      'saveFailed': 'معرفناش نحفظ الفاتورة، جرب تاني',
+      'loadFailed': 'معرفناش نفتح البيانات',
+      'retry': 'حاول تاني',
+      'newClient': 'عميل جديد',
+      'clientName': 'اسم العميل',
+      'clientNameRequired': 'اكتب اسم العميل',
+      'whatsappOptional': 'رقم واتساب (اختياري)',
+      'whatsappInvalid': 'الرقم غير صحيح',
+      'addClientFailed': 'معرفناش نضيف العميل، جرب تاني',
+      'add': 'إضافة',
+      'cancel': 'إلغاء',
     },
     'en': {
       'newInvoice': 'New invoice',
@@ -79,7 +105,20 @@ class AppStrings {
       'back': 'Back',
       'chooseClient': 'Choose client',
       'addNewClient': 'Add new client',
-      'invoiceSavedPreview': 'Preview only: saving comes in the logic phase',
+      'editInvoice': 'Edit invoice',
+      'amountInvalid': 'Enter a valid amount',
+      'invoiceSaved': 'Invoice saved',
+      'saveFailed': 'Could not save the invoice. Try again',
+      'loadFailed': 'Could not load the data',
+      'retry': 'Try again',
+      'newClient': 'New client',
+      'clientName': 'Client name',
+      'clientNameRequired': 'Enter the client name',
+      'whatsappOptional': 'WhatsApp number (optional)',
+      'whatsappInvalid': 'Number is not valid',
+      'addClientFailed': 'Could not add the client. Try again',
+      'add': 'Add',
+      'cancel': 'Cancel',
     },
   };
 }
@@ -88,8 +127,9 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
   const _AppStringsDelegate();
 
   @override
-  bool isSupported(Locale locale) =>
-      AppStrings.supportedLocales.any((l) => l.languageCode == locale.languageCode);
+  bool isSupported(Locale locale) => AppStrings.supportedLocales.any(
+    (l) => l.languageCode == locale.languageCode,
+  );
 
   @override
   Future<AppStrings> load(Locale locale) async => AppStrings(locale);

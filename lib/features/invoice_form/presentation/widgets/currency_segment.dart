@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
-import '../../domain/currency.dart';
+import '../../domain/entities/currency.dart';
 import 'currency_segment_option.dart';
 
 class CurrencySegment extends StatelessWidget {

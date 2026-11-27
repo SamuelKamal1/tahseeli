@@ -4,29 +4,46 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/widgets/field_error_text.dart';
 import '../../../../core/widgets/field_label.dart';
-import '../../domain/currency.dart';
+import '../../domain/entities/currency.dart';
 import 'amount_input.dart';
 import 'currency_segment.dart';
 
-class AmountField extends StatelessWidget {
+/// Amount text plus currency. Owns the text controller, seeded from [initialText].
+class AmountField extends StatefulWidget {
   const AmountField({
     super.key,
-    required this.controller,
+    required this.initialText,
     required this.currency,
+    required this.onAmountChanged,
     required this.onCurrencyChanged,
-    this.showError = false,
-    this.onAmountChanged,
+    this.errorText,
   });
 
-  final TextEditingController controller;
+  final String initialText;
   final Currency currency;
+  final ValueChanged<String> onAmountChanged;
   final ValueChanged<Currency> onCurrencyChanged;
-  final bool showError;
-  final ValueChanged<String>? onAmountChanged;
+  final String? errorText;
+
+  @override
+  State<AmountField> createState() => _AmountFieldState();
+}
+
+class _AmountFieldState extends State<AmountField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialText,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final errorText = widget.errorText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -35,17 +52,20 @@ class AmountField extends StatelessWidget {
           children: [
             Expanded(
               child: AmountInput(
-                controller: controller,
+                controller: _controller,
                 hint: strings.amountHint,
-                hasError: showError,
-                onChanged: onAmountChanged,
+                hasError: errorText != null,
+                onChanged: widget.onAmountChanged,
               ),
             ),
             const SizedBox(width: AppDimens.fieldGap - 4),
-            CurrencySegment(value: currency, onChanged: onCurrencyChanged),
+            CurrencySegment(
+              value: widget.currency,
+              onChanged: widget.onCurrencyChanged,
+            ),
           ],
         ),
-        if (showError) FieldErrorText(strings.amountRequired),
+        if (errorText != null) FieldErrorText(errorText),
       ],
     );
   }

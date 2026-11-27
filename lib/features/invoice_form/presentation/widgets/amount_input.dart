@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../core/utils/decimal_amount_formatter.dart';
 
 /// Numeric amount text field. Always left-to-right inside, digits are Latin.
 class AmountInput extends StatelessWidget {
@@ -23,9 +23,9 @@ class AmountInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppDimens.fieldRadius);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: color, width: AppDimens.borderWidth),
-        );
+      borderRadius: radius,
+      borderSide: BorderSide(color: color, width: AppDimens.borderWidth),
+    );
     final color = hasError ? AppColors.destructive : AppColors.border;
     return SizedBox(
       height: AppDimens.fieldHeight,
@@ -33,9 +33,7 @@ class AmountInput extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-        ],
+        inputFormatters: [DecimalAmountFormatter()],
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.start,
         style: const TextStyle(fontSize: 15, color: AppColors.foreground),
@@ -46,7 +44,9 @@ class AmountInput extends StatelessWidget {
           fillColor: AppColors.card,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14),
           enabledBorder: border(color),
-          focusedBorder: border(hasError ? AppColors.destructive : AppColors.primary),
+          focusedBorder: border(
+            hasError ? AppColors.destructive : AppColors.primary,
+          ),
         ),
       ),
     );
