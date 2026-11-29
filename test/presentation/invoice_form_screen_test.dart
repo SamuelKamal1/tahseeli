@@ -20,6 +20,9 @@ void main() {
       TahseeliApp(clientRepository: clients, invoiceRepository: invoices),
     );
     await tester.pumpAndSettle();
+    // The app opens on Home; the form is behind the add button.
+    await tester.tap(find.byTooltip('فاتورة جديدة'));
+    await tester.pumpAndSettle();
   }
 
   testWidgets('empty save shows both errors and stores nothing', (
@@ -64,7 +67,7 @@ void main() {
     expect(invoices.items, hasLength(1));
     expect(invoices.items.values.single.amountMinor, 250050);
     expect(invoices.items.values.single.clientId, 1);
-    expect(find.text('اتحفظت الفاتورة'), findsOneWidget);
+    expect(find.text('تم حفظ الفاتورة'), findsOneWidget);
     // Form is empty again for the next invoice.
     expect(find.text('Sara'), findsNothing);
   });

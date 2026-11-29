@@ -1,4 +1,4 @@
-import '../../domain/entities/currency.dart';
+import '../../../../core/money/currency.dart';
 import '../../domain/entities/invoice.dart';
 
 abstract final class InvoiceMapper {

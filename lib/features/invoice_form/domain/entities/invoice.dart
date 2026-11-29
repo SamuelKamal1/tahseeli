@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'currency.dart';
+import '../../../../core/money/currency.dart';
 
 /// A saved invoice. Money is stored as integer minor units (piasters or cents).
 class Invoice extends Equatable {

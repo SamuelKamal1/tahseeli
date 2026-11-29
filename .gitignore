@@ -50,3 +50,4 @@ app.*.map.json
 # Patches
 0001-invoice-form-ui.patch
 0002-invoice-form-logic.patch
+0003-home-ui.patch

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/amount_parser.dart';
 import '../../../../core/utils/date_only.dart';
 import '../../domain/entities/client.dart';
-import '../../domain/entities/currency.dart';
+import '../../../../core/money/currency.dart';
 import '../../domain/entities/invoice.dart';
 import '../../domain/usecases/add_client.dart';
 import '../../domain/usecases/get_clients.dart';

@@ -7,6 +7,30 @@ abstract final class AppDateFormatter {
     return _toLatinDigits(text);
   }
 
+  /// Short month names, as in the approved design ("30 نوف", "Nov 30").
+  static const _shortArabicMonths = [
+    'ينا',
+    'فبر',
+    'مار',
+    'أبر',
+    'ماي',
+    'يون',
+    'يول',
+    'أغس',
+    'سبت',
+    'أكت',
+    'نوف',
+    'ديس',
+  ];
+
+  /// "Nov 30" in English, "30 نوف" in Arabic, Latin digits in both.
+  static String short(DateTime date, String languageCode) {
+    if (languageCode == 'ar') {
+      return '${date.day} ${_shortArabicMonths[date.month - 1]}';
+    }
+    return _toLatinDigits(DateFormat.MMMd(languageCode).format(date));
+  }
+
   static String _toLatinDigits(String input) {
     const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
     final buffer = StringBuffer();

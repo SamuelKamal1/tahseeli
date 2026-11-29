@@ -3,7 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:tahseeli/core/database/app_database.dart';
 import 'package:tahseeli/features/invoice_form/data/repositories/sqlite_client_repository.dart';
 import 'package:tahseeli/features/invoice_form/data/repositories/sqlite_invoice_repository.dart';
-import 'package:tahseeli/features/invoice_form/domain/entities/currency.dart';
+import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/features/invoice_form/domain/entities/invoice.dart';
 
 void main() {

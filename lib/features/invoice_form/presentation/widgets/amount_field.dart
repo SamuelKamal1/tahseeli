@@ -4,7 +4,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/widgets/field_error_text.dart';
 import '../../../../core/widgets/field_label.dart';
-import '../../domain/entities/currency.dart';
+import '../../../../core/money/currency.dart';
 import 'amount_input.dart';
 import 'currency_segment.dart';
 

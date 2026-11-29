@@ -4,6 +4,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/widgets/back_icon_button.dart';
+import '../../../../core/widgets/language_preview_toggle.dart';
 
 class InvoiceFormHeader extends StatelessWidget {
   const InvoiceFormHeader({
@@ -39,6 +40,7 @@ class InvoiceFormHeader extends StatelessWidget {
               ),
             ),
           ),
+          const LanguagePreviewToggle(),
         ],
       ),
     );

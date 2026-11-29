@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tahseeli/features/invoice_form/domain/entities/currency.dart';
+import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/features/invoice_form/domain/entities/invoice.dart';
 import 'package:tahseeli/features/invoice_form/domain/usecases/add_client.dart';
 import 'package:tahseeli/features/invoice_form/domain/usecases/save_invoice.dart';

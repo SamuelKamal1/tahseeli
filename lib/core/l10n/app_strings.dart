@@ -51,6 +51,102 @@ class AppStrings {
   String get add => _t('add');
   String get cancel => _t('cancel');
 
+  String get appName => _t('appName');
+  String get homeTab => _t('homeTab');
+  String get clientsTab => _t('clientsTab');
+  String get contractsTab => _t('contractsTab');
+  String get dueSoon => _t('dueSoon');
+  String get overdue => _t('overdue');
+  String get collectedThisMonth => _t('collectedThisMonth');
+  String get usdCardTitle => _t('usdCardTitle');
+  String get filterAll => _t('filterAll');
+  String get filterDueSoon => _t('filterDueSoon');
+  String get filterOverdue => _t('filterOverdue');
+  String get filterPaid => _t('filterPaid');
+  String get sortTitle => _t('sortTitle');
+  String get sortByUrgency => _t('sortByUrgency');
+  String get sortByAmount => _t('sortByAmount');
+  String get sortByClientName => _t('sortByClientName');
+  String get emptyInvoices => _t('emptyInvoices');
+  String get comingSoon => _t('comingSoon');
+  String get clientsComingSoon => _t('clientsComingSoon');
+  String get contractsComingSoon => _t('contractsComingSoon');
+  String get userFirstName => _t('userFirstName');
+
+  /// "أهلاً سامويل، عندك 3 فواتير محتاجة متابعة" / "Hi Samuel, 3 invoices need your attention".
+  String homeGreeting(int attentionCount) => _fill('homeGreeting', {
+    'name': userFirstName,
+    'attention': _countPhrase(
+      attentionCount,
+      none: 'attentionNone',
+      one: 'attentionOne',
+      two: 'attentionTwo',
+      few: 'attentionFew',
+      many: 'attentionMany',
+    ),
+  });
+
+  /// "فاتورتين" / "2 invoices".
+  String invoiceCount(int count) => _countPhrase(
+    count,
+    none: 'invoiceCountNone',
+    one: 'invoiceCountOne',
+    two: 'invoiceCountTwo',
+    few: 'invoiceCountFew',
+    many: 'invoiceCountMany',
+  );
+
+  String dueOn(String date) => _fill('dueOn', {'date': date});
+
+  String paidOn(String date) => _fill('paidOn', {'date': date});
+
+  /// "متأخر 12 يوم" / "12 days overdue".
+  String overdueForDays(int days) => _countPhrase(
+    days,
+    none: 'overdueNone',
+    one: 'overdueOne',
+    two: 'overdueTwo',
+    few: 'overdueFew',
+    many: 'overdueMany',
+  );
+
+  /// "+18% عن الشهر اللي فات" / "+18% vs last month".
+  String changeVsLastMonth(int percent) => _fill('changeVsLastMonth', {
+    'change': '${percent >= 0 ? '+' : ''}$percent%',
+  });
+
+  String _fill(String key, Map<String, String> values) {
+    var text = _t(key);
+    for (final entry in values.entries) {
+      text = text.replaceAll('{${entry.key}}', entry.value);
+    }
+    return text;
+  }
+
+  /// Arabic has five count forms; English reuses the same keys with one
+  /// singular and one plural template.
+  String _countPhrase(
+    int count, {
+    required String none,
+    required String one,
+    required String two,
+    required String few,
+    required String many,
+  }) {
+    final String key;
+    if (count == 0) {
+      key = none;
+    } else if (count == 1) {
+      key = one;
+    } else if (count == 2) {
+      key = two;
+    } else {
+      final remainder = count % 100;
+      key = remainder >= 3 && remainder <= 10 ? few : many;
+    }
+    return _fill(key, {'count': '$count'});
+  }
+
   static const _values = <String, Map<String, String>>{
     'ar': {
       'newInvoice': 'فاتورة جديدة',
@@ -73,7 +169,7 @@ class AppStrings {
       'addNewClient': 'إضافة عميل جديد',
       'editInvoice': 'تعديل الفاتورة',
       'amountInvalid': 'المبلغ غير صحيح',
-      'invoiceSaved': 'اتحفظت الفاتورة',
+      'invoiceSaved': 'تم حفظ الفاتورة',
       'saveFailed': 'معرفناش نحفظ الفاتورة، جرب تاني',
       'loadFailed': 'معرفناش نفتح البيانات',
       'retry': 'حاول تاني',
@@ -85,6 +181,46 @@ class AppStrings {
       'addClientFailed': 'معرفناش نضيف العميل، جرب تاني',
       'add': 'إضافة',
       'cancel': 'إلغاء',
+      'appName': 'تحصيلي',
+      'homeTab': 'الرئيسية',
+      'clientsTab': 'العملاء',
+      'contractsTab': 'العقود',
+      'userFirstName': 'سامويل',
+      'homeGreeting': 'أهلاً {name}، {attention}',
+      'attentionNone': 'مفيش فواتير محتاجة متابعة',
+      'attentionOne': 'عندك فاتورة واحدة محتاجة متابعة',
+      'attentionTwo': 'عندك فاتورتين محتاجين متابعة',
+      'attentionFew': 'عندك {count} فواتير محتاجة متابعة',
+      'attentionMany': 'عندك {count} فاتورة محتاجة متابعة',
+      'invoiceCountNone': 'مفيش فواتير',
+      'invoiceCountOne': 'فاتورة واحدة',
+      'invoiceCountTwo': 'فاتورتين',
+      'invoiceCountFew': '{count} فواتير',
+      'invoiceCountMany': '{count} فاتورة',
+      'dueSoon': 'مستحقات قريبة',
+      'overdue': 'متأخر',
+      'collectedThisMonth': 'اتحصّل الشهر ده',
+      'usdCardTitle': 'بالدولار',
+      'changeVsLastMonth': '{change} عن الشهر اللي فات',
+      'filterAll': 'الكل',
+      'filterDueSoon': 'قرب',
+      'filterOverdue': 'متأخر',
+      'filterPaid': 'مدفوع',
+      'dueOn': 'يستحق {date}',
+      'paidOn': 'دُفع {date}',
+      'overdueNone': 'متأخر',
+      'overdueOne': 'متأخر يوم',
+      'overdueTwo': 'متأخر يومين',
+      'overdueFew': 'متأخر {count} أيام',
+      'overdueMany': 'متأخر {count} يوم',
+      'sortTitle': 'ترتيب الفواتير',
+      'sortByUrgency': 'الأهم الأول',
+      'sortByAmount': 'الأكبر مبلغ',
+      'sortByClientName': 'اسم العميل',
+      'emptyInvoices': 'مفيش فواتير في الفلتر ده',
+      'comingSoon': 'قريباً',
+      'clientsComingSoon': 'شاشة العملاء لسه بتتبني',
+      'contractsComingSoon': 'شاشة العقود لسه بتتبني',
     },
     'en': {
       'newInvoice': 'New invoice',
@@ -119,6 +255,46 @@ class AppStrings {
       'addClientFailed': 'Could not add the client. Try again',
       'add': 'Add',
       'cancel': 'Cancel',
+      'appName': 'Tahseeli',
+      'homeTab': 'Home',
+      'clientsTab': 'Clients',
+      'contractsTab': 'Contracts',
+      'userFirstName': 'Samuel',
+      'homeGreeting': 'Hi {name}, {attention}',
+      'attentionNone': 'no invoices need your attention',
+      'attentionOne': '1 invoice needs your attention',
+      'attentionTwo': '2 invoices need your attention',
+      'attentionFew': '{count} invoices need your attention',
+      'attentionMany': '{count} invoices need your attention',
+      'invoiceCountNone': 'No invoices',
+      'invoiceCountOne': '1 invoice',
+      'invoiceCountTwo': '2 invoices',
+      'invoiceCountFew': '{count} invoices',
+      'invoiceCountMany': '{count} invoices',
+      'dueSoon': 'Due soon',
+      'overdue': 'Overdue',
+      'collectedThisMonth': 'Collected this month',
+      'usdCardTitle': 'In USD',
+      'changeVsLastMonth': '{change} vs last month',
+      'filterAll': 'All',
+      'filterDueSoon': 'Due soon',
+      'filterOverdue': 'Overdue',
+      'filterPaid': 'Paid',
+      'dueOn': 'due {date}',
+      'paidOn': 'paid {date}',
+      'overdueNone': 'Overdue',
+      'overdueOne': '1 day overdue',
+      'overdueTwo': '2 days overdue',
+      'overdueFew': '{count} days overdue',
+      'overdueMany': '{count} days overdue',
+      'sortTitle': 'Sort invoices',
+      'sortByUrgency': 'Most urgent first',
+      'sortByAmount': 'Largest amount',
+      'sortByClientName': 'Client name',
+      'emptyInvoices': 'No invoices in this filter',
+      'comingSoon': 'Coming soon',
+      'clientsComingSoon': 'The clients screen is still being built',
+      'contractsComingSoon': 'The contracts screen is still being built',
     },
   };
 }

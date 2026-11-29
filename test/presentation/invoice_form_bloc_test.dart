@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahseeli/features/invoice_form/domain/entities/client.dart';
-import 'package:tahseeli/features/invoice_form/domain/entities/currency.dart';
+import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/features/invoice_form/domain/entities/invoice.dart';
 import 'package:tahseeli/features/invoice_form/domain/usecases/add_client.dart';
 import 'package:tahseeli/features/invoice_form/domain/usecases/get_clients.dart';
