@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/money/currency.dart';
 import '../../../../core/utils/date_only.dart';
+import '../../../../core/utils/name_initial.dart';
 import 'invoice_status.dart';
 
 /// One row on Home: the client-facing facts the invoice list shows.
@@ -119,10 +120,7 @@ class HomeInvoice extends Equatable {
   }
 
   /// First letter of the client name, shown in the row avatar.
-  String get initial {
-    final trimmed = clientName.trim();
-    return trimmed.isEmpty ? '?' : trimmed.substring(0, 1);
-  }
+  String get initial => initialOf(clientName);
 
   @override
   List<Object?> get props => [

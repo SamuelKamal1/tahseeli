@@ -6,9 +6,9 @@ import 'package:tahseeli/core/l10n/app_strings.dart';
 import 'package:tahseeli/core/utils/date_only.dart';
 import 'package:tahseeli/features/home/domain/entities/home_summary.dart';
 import 'package:tahseeli/features/home/presentation/bloc/home_bloc.dart';
+import 'package:tahseeli/features/home/presentation/screens/home_view.dart';
 import 'package:tahseeli/features/home/presentation/widgets/home_summary_section.dart';
 import 'package:tahseeli/features/home/presentation/widgets/invoice_filter_chips.dart';
-import 'package:tahseeli/features/home/presentation/screens/home_view.dart';
 import 'package:tahseeli/features/home/presentation/widgets/record_payment_button.dart';
 
 import '../support/fake_repositories.dart';
@@ -75,7 +75,7 @@ void main() {
     expect(find.text('بالدولار'), findsOneWidget);
     expect(find.text(r'$300'), findsWidgets);
     expect(find.text(r'$450'), findsOneWidget);
-    expect(find.text('شركة مدار'), findsOneWidget);
+    expect(find.textContaining('شركة مدار'), findsOneWidget);
     expect(find.byType(RecordPaymentButton), findsWidgets);
   });
 
@@ -85,8 +85,8 @@ void main() {
     await tester.tap(chip('متأخر'));
     await tester.pumpAndSettle();
 
-    expect(find.text('شركة مدار'), findsOneWidget);
-    expect(find.text('أحمد سامي'), findsNothing);
+    expect(find.textContaining('شركة مدار'), findsOneWidget);
+    expect(find.textContaining('أحمد سامي'), findsNothing);
   });
 
   testWidgets('the paid chip shows the paid invoices', (tester) async {
@@ -95,10 +95,10 @@ void main() {
     await tester.tap(chip('مدفوع'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sarah M.'), findsOneWidget);
-    expect(find.text('كريم عادل'), findsOneWidget);
-    expect(find.text('هلا ماركتنج'), findsWidgets);
-    expect(find.text('شركة مدار'), findsNothing);
+    expect(find.textContaining('Sarah M.'), findsOneWidget);
+    expect(find.textContaining('كريم عادل'), findsOneWidget);
+    expect(find.textContaining('هلا ماركتنج'), findsWidgets);
+    expect(find.textContaining('شركة مدار'), findsNothing);
   });
 
   testWidgets('a partial payment shows what is left of the invoice', (
@@ -139,18 +139,16 @@ void main() {
     expect(find.text('حفظ الفاتورة'), findsOneWidget);
   });
 
-  testWidgets('the bottom navigation opens the clients placeholder', (
-    tester,
-  ) async {
+  testWidgets('the bottom navigation opens the clients tab', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.text('العملاء'));
     await tester.pumpAndSettle();
-    expect(find.text('شاشة العملاء لسه بتتبني'), findsOneWidget);
+    expect(find.text('دوّر على عميل…'), findsOneWidget);
 
     await tester.tap(find.text('الرئيسية'));
     await tester.pumpAndSettle();
-    expect(find.text('شركة مدار'), findsOneWidget);
+    expect(find.textContaining('شركة مدار'), findsOneWidget);
   });
 
   testWidgets('the USD card is not built when there are no USD invoices', (
@@ -231,7 +229,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اختار عميل أو ضيف جديد...'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('أحمد سامي'));
+    await tester.tap(find.textContaining('أحمد سامي'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '1234');
     await tester.pump();

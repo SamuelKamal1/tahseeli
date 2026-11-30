@@ -69,7 +69,6 @@ class AppStrings {
   String get sortByClientName => _t('sortByClientName');
   String get emptyInvoices => _t('emptyInvoices');
   String get comingSoon => _t('comingSoon');
-  String get clientsComingSoon => _t('clientsComingSoon');
   String get contractsComingSoon => _t('contractsComingSoon');
   String get userFirstName => _t('userFirstName');
 
@@ -114,6 +113,41 @@ class AppStrings {
     few: 'invoiceCountFew',
     many: 'invoiceCountMany',
   );
+
+  String get searchClientsHint => _t('searchClientsHint');
+  String get noClientsYet => _t('noClientsYet');
+  String get noClientsYetHint => _t('noClientsYetHint');
+  String get noClientsFound => _t('noClientsFound');
+  String get addClient => _t('addClient');
+
+  /// "8 عملاء" / "8 clients".
+  String clientCount(int count) => _countPhrase(
+    count,
+    none: 'clientCountNone',
+    one: 'clientCountOne',
+    two: 'clientCountTwo',
+    few: 'clientCountFew',
+    many: 'clientCountMany',
+  );
+
+  /// "8 عملاء · إجمالي مستحق 20,500 ج.م" / "8 clients · EGP 20,500 outstanding".
+  String clientsSummary(int count, String total) =>
+      _fill('clientsSummary', {'clients': clientCount(count), 'total': total});
+
+  /// "3 فواتير مفتوحة · متأخر" / "3 open invoices · overdue".
+  String openInvoices(int count, {required bool overdue}) {
+    final invoices = _countPhrase(
+      count,
+      none: 'openInvoicesNone',
+      one: 'openInvoicesOne',
+      two: 'openInvoicesTwo',
+      few: 'openInvoicesFew',
+      many: 'openInvoicesMany',
+    );
+    return overdue
+        ? _fill('openInvoicesOverdue', {'invoices': invoices})
+        : invoices;
+  }
 
   String dueOn(String date) => _fill('dueOn', {'date': date});
 
@@ -238,6 +272,23 @@ class AppStrings {
       'rateSaved': 'تم حفظ سعر الدولار',
       'rateRemoved': 'تم مسح سعر الدولار',
       'rateFailed': 'معرفناش نحفظ السعر، جرب تاني',
+      'clientsSummary': '{clients} · إجمالي مستحق {total}',
+      'clientCountNone': 'مفيش عملاء',
+      'clientCountOne': 'عميل واحد',
+      'clientCountTwo': 'عميلين',
+      'clientCountFew': '{count} عملاء',
+      'clientCountMany': '{count} عميل',
+      'searchClientsHint': 'دوّر على عميل…',
+      'openInvoicesNone': 'مفيش فواتير مفتوحة',
+      'openInvoicesOne': 'فاتورة مفتوحة',
+      'openInvoicesTwo': 'فاتورتين مفتوحتين',
+      'openInvoicesFew': '{count} فواتير مفتوحة',
+      'openInvoicesMany': '{count} فاتورة مفتوحة',
+      'openInvoicesOverdue': '{invoices} · متأخر',
+      'noClientsYet': 'لسه مفيش عملاء',
+      'noClientsYetHint': 'ابدأ بإضافة أول عميل من الزرار فوق',
+      'noClientsFound': 'مفيش عميل بالاسم ده',
+      'addClient': 'إضافة عميل',
       'homeGreeting': 'أهلاً {name}، {attention}',
       'attentionNone': 'مفيش فواتير محتاجة متابعة',
       'attentionOne': 'عندك فاتورة واحدة محتاجة متابعة',
@@ -271,7 +322,6 @@ class AppStrings {
       'sortByClientName': 'اسم العميل',
       'emptyInvoices': 'مفيش فواتير في الفلتر ده',
       'comingSoon': 'قريباً',
-      'clientsComingSoon': 'شاشة العملاء لسه بتتبني',
       'contractsComingSoon': 'شاشة العقود لسه بتتبني',
     },
     'en': {
@@ -333,6 +383,24 @@ class AppStrings {
       'rateSaved': 'USD rate saved',
       'rateRemoved': 'USD rate removed',
       'rateFailed': 'Could not save the rate. Try again',
+
+      'clientsSummary': '{clients} · {total} outstanding',
+      'clientCountNone': 'No clients',
+      'clientCountOne': '1 client',
+      'clientCountTwo': '2 clients',
+      'clientCountFew': '{count} clients',
+      'clientCountMany': '{count} clients',
+      'searchClientsHint': 'Search clients…',
+      'openInvoicesNone': 'No open invoices',
+      'openInvoicesOne': '1 open invoice',
+      'openInvoicesTwo': '2 open invoices',
+      'openInvoicesFew': '{count} open invoices',
+      'openInvoicesMany': '{count} open invoices',
+      'openInvoicesOverdue': '{invoices} · overdue',
+      'noClientsYet': 'No clients yet',
+      'noClientsYetHint': 'Add your first client with the button above',
+      'noClientsFound': 'No client with that name',
+      'addClient': 'Add client',
       'homeGreeting': 'Hi {name}, {attention}',
       'attentionNone': 'no invoices need your attention',
       'attentionOne': '1 invoice needs your attention',
@@ -366,7 +434,6 @@ class AppStrings {
       'sortByClientName': 'Client name',
       'emptyInvoices': 'No invoices in this filter',
       'comingSoon': 'Coming soon',
-      'clientsComingSoon': 'The clients screen is still being built',
       'contractsComingSoon': 'The contracts screen is still being built',
     },
   };

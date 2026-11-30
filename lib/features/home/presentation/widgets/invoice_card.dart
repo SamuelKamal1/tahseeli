@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/money/money_formatter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
-import '../../../../core/money/money_formatter.dart';
+import '../../../../core/utils/text_isolation.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../domain/entities/home_invoice.dart';
 import '../../domain/entities/invoice_status.dart';
@@ -51,7 +52,7 @@ class InvoiceCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        invoice.clientName,
+                        isolate(invoice.clientName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
