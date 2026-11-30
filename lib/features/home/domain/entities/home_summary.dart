@@ -7,8 +7,9 @@ import 'invoice_status.dart';
 /// The headline numbers on Home.
 ///
 /// EGP and USD never go into one figure: each total is kept per currency, and
-/// the UI shows the USD line only when there is something in it. Counts include
-/// every invoice whatever its currency.
+/// the UI shows the USD card only when there is something in it. A card's count
+/// follows its own currency, so "8,500 EGP · 2 invoices" counts EGP invoices
+/// only. The attention count in the greeting counts every open invoice.
 class HomeSummary extends Equatable {
   const HomeSummary({
     required this.dueSoonTotalMinor,
@@ -21,6 +22,15 @@ class HomeSummary extends Equatable {
     this.overdueUsdTotalMinor = 0,
     this.collectedThisMonthUsdMinor = 0,
   });
+
+  static const empty = HomeSummary(
+    dueSoonTotalMinor: 0,
+    dueSoonCount: 0,
+    overdueTotalMinor: 0,
+    overdueCount: 0,
+    collectedThisMonthMinor: 0,
+    collectedChangePercent: null,
+  );
 
   final int dueSoonTotalMinor;
   final int dueSoonCount;
@@ -35,9 +45,12 @@ class HomeSummary extends Equatable {
   final int overdueUsdTotalMinor;
   final int collectedThisMonthUsdMinor;
 
-  factory HomeSummary.fromInvoices(
-    List<HomeInvoice> invoices, {
-    required DateTime now,
+  /// Builds the totals from the rows. What was collected is passed in, because
+  /// it comes from the payments themselves, not from the invoice rows.
+  factory HomeSummary.fromData({
+    required List<HomeInvoice> invoices,
+    required int collectedThisMonthMinor,
+    required int collectedThisMonthUsdMinor,
     required int lastMonthCollectedMinor,
   }) {
     var dueSoonTotal = 0;
@@ -46,34 +59,26 @@ class HomeSummary extends Equatable {
     var overdueTotal = 0;
     var overdueUsdTotal = 0;
     var overdueCount = 0;
-    var collected = 0;
-    var collectedUsd = 0;
 
     for (final invoice in invoices) {
       final isEgp = invoice.currency == Currency.egp;
       switch (invoice.status) {
         case InvoiceStatus.dueSoon:
-          dueSoonCount++;
           if (isEgp) {
-            dueSoonTotal += invoice.amountMinor;
+            dueSoonCount++;
+            dueSoonTotal += invoice.remainingMinor;
           } else {
-            dueSoonUsdTotal += invoice.amountMinor;
+            dueSoonUsdTotal += invoice.remainingMinor;
           }
         case InvoiceStatus.overdue:
-          overdueCount++;
           if (isEgp) {
-            overdueTotal += invoice.amountMinor;
+            overdueCount++;
+            overdueTotal += invoice.remainingMinor;
           } else {
-            overdueUsdTotal += invoice.amountMinor;
+            overdueUsdTotal += invoice.remainingMinor;
           }
         case InvoiceStatus.paid:
-          if (_isSameMonth(invoice.paidOn, now)) {
-            if (isEgp) {
-              collected += invoice.amountMinor;
-            } else {
-              collectedUsd += invoice.amountMinor;
-            }
-          }
+          break;
       }
     }
 
@@ -82,19 +87,16 @@ class HomeSummary extends Equatable {
       dueSoonCount: dueSoonCount,
       overdueTotalMinor: overdueTotal,
       overdueCount: overdueCount,
-      collectedThisMonthMinor: collected,
+      collectedThisMonthMinor: collectedThisMonthMinor,
       collectedChangePercent: _changePercent(
-        collected,
+        collectedThisMonthMinor,
         lastMonthCollectedMinor,
       ),
       dueSoonUsdTotalMinor: dueSoonUsdTotal,
       overdueUsdTotalMinor: overdueUsdTotal,
-      collectedThisMonthUsdMinor: collectedUsd,
+      collectedThisMonthUsdMinor: collectedThisMonthUsdMinor,
     );
   }
-
-  static bool _isSameMonth(DateTime? date, DateTime now) =>
-      date != null && date.year == now.year && date.month == now.month;
 
   static int? _changePercent(int collected, int lastMonth) {
     if (lastMonth <= 0) return null;

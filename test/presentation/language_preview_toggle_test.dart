@@ -2,18 +2,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tahseeli/app/tahseeli_app.dart';
 import 'package:tahseeli/core/widgets/language_preview_toggle.dart';
+import 'package:tahseeli/core/utils/date_only.dart';
 import 'package:tahseeli/features/home/presentation/widgets/invoice_card.dart';
 import 'package:tahseeli/features/home/presentation/widgets/invoice_sort_sheet.dart';
 
 import '../support/fake_repositories.dart';
+import '../support/home_seed.dart';
 
 void main() {
   late InMemoryClientRepository clients;
   late InMemoryInvoiceRepository invoices;
+  late InMemoryPaymentRepository payments;
+  late InMemorySettingsRepository settings;
 
-  setUp(() {
+  setUp(() async {
     clients = InMemoryClientRepository();
     invoices = InMemoryInvoiceRepository();
+    payments = InMemoryPaymentRepository();
+    settings = InMemorySettingsRepository();
+    await seedHome(
+      clients: clients,
+      invoices: invoices,
+      payments: payments,
+      today: dateOnly(DateTime.now()),
+    );
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -23,7 +35,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      TahseeliApp(clientRepository: clients, invoiceRepository: invoices),
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
     );
     await tester.pumpAndSettle();
   }

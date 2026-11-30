@@ -25,11 +25,11 @@ class MoneyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Directionality.of(context) == TextDirection.rtl;
-    final number = MoneyFormatter.amount(minorUnits);
-    final amount = switch (currency) {
-      Currency.usd => '\$$number',
-      Currency.egp => isArabic ? '$number ج.م' : 'EGP $number',
-    };
+    final amount = MoneyFormatter.label(
+      minorUnits,
+      currency,
+      isArabic: isArabic,
+    );
     final text = approximate ? '≈ $amount' : amount;
     return Directionality(
       textDirection: TextDirection.ltr,

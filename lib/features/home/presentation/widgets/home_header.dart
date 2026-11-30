@@ -4,18 +4,23 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/widgets/language_preview_toggle.dart';
+import 'rate_icon_button.dart';
 import 'sort_icon_button.dart';
 
-/// App name, the greeting line and the sort button.
+/// App name, the greeting line and the header buttons.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
     required this.attentionCount,
     required this.onOpenSort,
+    this.onOpenRate,
   });
 
   final int attentionCount;
   final VoidCallback onOpenSort;
+
+  /// Opens the USD rate sheet. Hidden when null.
+  final VoidCallback? onOpenRate;
 
   @override
   Widget build(BuildContext context) {
@@ -27,14 +32,13 @@ class HomeHeader extends StatelessWidget {
         AppDimens.screenPadding,
         12,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   strings.appName,
                   style: const TextStyle(
                     fontSize: 24,
@@ -42,17 +46,26 @@ class HomeHeader extends StatelessWidget {
                     color: AppColors.foreground,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  strings.homeGreeting(attentionCount),
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              ),
+              const LanguagePreviewToggle(),
+              if (onOpenRate != null) ...[
+                const SizedBox(width: 8),
+                RateIconButton(
+                  onPressed: onOpenRate!,
+                  tooltip: strings.usdRateButton,
                 ),
               ],
-            ),
+              const SizedBox(width: 8),
+              SortIconButton(onPressed: onOpenSort, tooltip: strings.sortTitle),
+            ],
           ),
-          const LanguagePreviewToggle(),
-          const SizedBox(width: 8),
-          SortIconButton(onPressed: onOpenSort, tooltip: strings.sortTitle),
+          const SizedBox(height: 2),
+          // The greeting keeps the full width so it stays on one line in both
+          // languages now that the header holds three buttons.
+          Text(
+            strings.homeGreeting(attentionCount),
+            style: const TextStyle(fontSize: 14, color: AppColors.muted),
+          ),
         ],
       ),
     );

@@ -5,4 +5,7 @@ abstract interface class InvoiceRepository {
   Future<Invoice> save(Invoice invoice);
 
   Future<Invoice?> getById(int id);
+
+  /// Every stored invoice, newest first.
+  Future<List<Invoice>> getAll();
 }

@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// Opens the on-device SQLite database and owns its schema.
 abstract final class AppDatabase {
   static const fileName = 'tahseeli.db';
-  static const version = 1;
+  static const version = 2;
 
   /// Opens the database. Pass [path] (or [inMemoryDatabasePath]) in tests.
   static Future<Database> open({String? path, DatabaseFactory? factory}) async {
@@ -17,6 +17,7 @@ abstract final class AppDatabase {
         version: version,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
   }
@@ -44,5 +45,36 @@ abstract final class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_invoices_due_date ON invoices(due_date)',
     );
+    await _createPaymentTables(db);
+  }
+
+  /// Version 2 adds payments and the settings the user owns.
+  static Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) await _createPaymentTables(db);
+  }
+
+  static Future<void> _createPaymentTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+        amount_minor INTEGER NOT NULL,
+        paid_on TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX idx_payments_invoice ON payments(invoice_id)',
+    );
+    await db.execute('CREATE INDEX idx_payments_paid_on ON payments(paid_on)');
+    await db.execute('''
+      CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
   }
 }

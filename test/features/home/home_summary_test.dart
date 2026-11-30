@@ -7,6 +7,7 @@ import 'package:tahseeli/features/home/domain/entities/invoice_status.dart';
 HomeInvoice invoice({
   required InvoiceStatus status,
   int amountMinor = 100000,
+  int paidMinor = 0,
   Currency currency = Currency.egp,
   DateTime? paidOn,
   int dueOffsetDays = 0,
@@ -22,20 +23,20 @@ HomeInvoice invoice({
     dueDate: today.add(Duration(days: dueOffsetDays)),
     status: status,
     paidOn: paidOn,
+    recordedPaidMinor: paidMinor,
   );
 }
 
 void main() {
-  final now = DateTime(2026, 11, 29);
-
   test('sums and counts due soon and overdue EGP invoices separately', () {
-    final summary = HomeSummary.fromInvoices(
-      [
+    final summary = HomeSummary.fromData(
+      invoices: [
         invoice(status: InvoiceStatus.dueSoon, amountMinor: 600000, id: 1),
         invoice(status: InvoiceStatus.dueSoon, amountMinor: 250000, id: 2),
         invoice(status: InvoiceStatus.overdue, amountMinor: 1200000, id: 3),
       ],
-      now: now,
+      collectedThisMonthMinor: 0,
+      collectedThisMonthUsdMinor: 0,
       lastMonthCollectedMinor: 0,
     );
 
@@ -45,9 +46,9 @@ void main() {
     expect(summary.overdueCount, 1);
   });
 
-  test('counts a USD invoice but leaves it out of the EGP total', () {
-    final summary = HomeSummary.fromInvoices(
-      [
+  test('a USD invoice stays out of the EGP total and its count', () {
+    final summary = HomeSummary.fromData(
+      invoices: [
         invoice(status: InvoiceStatus.overdue, amountMinor: 50000, id: 1),
         invoice(
           status: InvoiceStatus.overdue,
@@ -56,47 +57,39 @@ void main() {
           id: 2,
         ),
       ],
-      now: now,
+      collectedThisMonthMinor: 0,
+      collectedThisMonthUsdMinor: 0,
       lastMonthCollectedMinor: 0,
     );
 
-    expect(summary.overdueCount, 2);
+    expect(summary.overdueCount, 1);
     expect(summary.overdueTotalMinor, 50000);
     expect(summary.overdueUsdTotalMinor, 45000);
   });
 
-  test('collected counts only EGP invoices paid in the current month', () {
-    final summary = HomeSummary.fromInvoices(
-      [
+  test('an open invoice counts its remaining amount, not its full amount', () {
+    final summary = HomeSummary.fromData(
+      invoices: [
         invoice(
-          status: InvoiceStatus.paid,
-          amountMinor: 975000,
-          paidOn: DateTime(2026, 11, 20),
-          id: 1,
-        ),
-        invoice(
-          status: InvoiceStatus.paid,
+          status: InvoiceStatus.overdue,
           amountMinor: 1200000,
-          paidOn: DateTime(2026, 11, 2),
-          id: 2,
-        ),
-        // Paid last month.
-        invoice(
-          status: InvoiceStatus.paid,
-          amountMinor: 300000,
-          paidOn: DateTime(2026, 10, 28),
-          id: 3,
-        ),
-        // Paid this month but in USD.
-        invoice(
-          status: InvoiceStatus.paid,
-          amountMinor: 45000,
-          currency: Currency.usd,
-          paidOn: DateTime(2026, 11, 10),
-          id: 4,
+          paidMinor: 400000,
         ),
       ],
-      now: now,
+      collectedThisMonthMinor: 400000,
+      collectedThisMonthUsdMinor: 0,
+      lastMonthCollectedMinor: 0,
+    );
+
+    expect(summary.overdueTotalMinor, 800000);
+    expect(summary.overdueCount, 1);
+  });
+
+  test('collected totals come in per currency', () {
+    final summary = HomeSummary.fromData(
+      invoices: const [],
+      collectedThisMonthMinor: 2175000,
+      collectedThisMonthUsdMinor: 45000,
       lastMonthCollectedMinor: 1843200,
     );
 
@@ -105,15 +98,10 @@ void main() {
   });
 
   test('change percent compares this month against last month', () {
-    final summary = HomeSummary.fromInvoices(
-      [
-        invoice(
-          status: InvoiceStatus.paid,
-          amountMinor: 2175000,
-          paidOn: DateTime(2026, 11, 10),
-        ),
-      ],
-      now: now,
+    final summary = HomeSummary.fromData(
+      invoices: const [],
+      collectedThisMonthMinor: 2175000,
+      collectedThisMonthUsdMinor: 0,
       lastMonthCollectedMinor: 1843200,
     );
 
@@ -121,9 +109,10 @@ void main() {
   });
 
   test('change percent is null when there is no last month figure', () {
-    final summary = HomeSummary.fromInvoices(
-      const [],
-      now: now,
+    final summary = HomeSummary.fromData(
+      invoices: const [],
+      collectedThisMonthMinor: 0,
+      collectedThisMonthUsdMinor: 0,
       lastMonthCollectedMinor: 0,
     );
 

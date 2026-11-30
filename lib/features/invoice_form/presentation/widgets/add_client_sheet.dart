@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/validation/whatsapp_validator.dart';
 import 'new_client_data.dart';
@@ -13,13 +14,9 @@ class AddClientSheet extends StatefulWidget {
   const AddClientSheet({super.key});
 
   static Future<NewClientData?> show(BuildContext context) {
-    return showModalBottomSheet<NewClientData>(
-      context: context,
-      backgroundColor: AppColors.card,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return AppSheet.show<NewClientData>(
+      context,
+      showDragHandle: false,
       builder: (_) => const AddClientSheet(),
     );
   }
@@ -81,56 +78,41 @@ class _AddClientSheetState extends State<AddClientSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppDimens.screenPadding,
-            16,
-            AppDimens.screenPadding,
-            16,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                strings.newClient,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+    return AppSheet(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.newClient,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              textInputAction: TextInputAction.next,
+              decoration: _decoration(
+                strings.clientName,
+                _submitted && _nameMissing ? strings.clientNameRequired : null,
               ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _nameController,
-                textInputAction: TextInputAction.next,
-                decoration: _decoration(
-                  strings.clientName,
-                  _submitted && _nameMissing
-                      ? strings.clientNameRequired
-                      : null,
-                ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _whatsappController,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              decoration: _decoration(
+                strings.whatsappOptional,
+                _submitted && _whatsappInvalid ? strings.whatsappInvalid : null,
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _whatsappController,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                decoration: _decoration(
-                  strings.whatsappOptional,
-                  _submitted && _whatsappInvalid
-                      ? strings.whatsappInvalid
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 16),
-              PrimaryButton(label: strings.add, onPressed: _submit),
-            ],
-          ),
+            ),
+            const SizedBox(height: 16),
+            PrimaryButton(label: strings.add, onPressed: _submit),
+          ],
         ),
       ),
     );

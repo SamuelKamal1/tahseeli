@@ -73,6 +73,25 @@ class AppStrings {
   String get contractsComingSoon => _t('contractsComingSoon');
   String get userFirstName => _t('userFirstName');
 
+  String get recordPayment => _t('recordPayment');
+  String get paymentAmount => _t('paymentAmount');
+  String get paymentDate => _t('paymentDate');
+  String get paymentToday => _t('paymentToday');
+  String get confirmPayment => _t('confirmPayment');
+  String get undo => _t('undo');
+  String get paymentTooLarge => _t('paymentTooLarge');
+  String get usdRateTitle => _t('usdRateTitle');
+  String get usdRateHint => _t('usdRateHint');
+  String get usdRateField => _t('usdRateField');
+  String get usdRateInvalid => _t('usdRateInvalid');
+  String get save => _t('save');
+  String get removeRate => _t('removeRate');
+  String get usdRateButton => _t('usdRateButton');
+  String get paymentFailed => _t('paymentFailed');
+  String get rateSaved => _t('rateSaved');
+  String get rateRemoved => _t('rateRemoved');
+  String get rateFailed => _t('rateFailed');
+
   /// "أهلاً سامويل، عندك 3 فواتير محتاجة متابعة" / "Hi Samuel, 3 invoices need your attention".
   String homeGreeting(int attentionCount) => _fill('homeGreeting', {
     'name': userFirstName,
@@ -97,6 +116,17 @@ class AppStrings {
   );
 
   String dueOn(String date) => _fill('dueOn', {'date': date});
+
+  /// "متبقي 12,000 ج.م" / "EGP 12,000 remaining".
+  String paymentRemaining(String amount) =>
+      _fill('paymentRemaining', {'amount': amount});
+
+  /// "من 12,000 ج.م" / "of EGP 12,000".
+  String paidOf(String amount) => _fill('paidOf', {'amount': amount});
+
+  /// "تم تسجيل دفعة 12,000 ج.م" / "Payment of EGP 12,000 recorded".
+  String paymentRecorded(String amount) =>
+      _fill('paymentRecorded', {'amount': amount});
 
   String paidOn(String date) => _fill('paidOn', {'date': date});
 
@@ -186,6 +216,28 @@ class AppStrings {
       'clientsTab': 'العملاء',
       'contractsTab': 'العقود',
       'userFirstName': 'سامويل',
+      'recordPayment': 'تسجيل دفعة',
+      'paymentAmount': 'المبلغ المدفوع',
+      'paymentRemaining': 'متبقي {amount}',
+      'paymentDate': 'التاريخ',
+      'paymentToday': 'اليوم',
+      'confirmPayment': 'تأكيد الدفع',
+      'undo': 'تراجع',
+      'paymentTooLarge': 'المبلغ أكبر من الباقي',
+      'paidOf': 'من {amount}',
+      'paymentRecorded': 'تم تسجيل دفعة {amount}',
+      'usdRateTitle': 'سعر الدولار',
+      'usdRateHint':
+          'اكتب سعر الدولار بالجنيه، والتقريب هيظهر في كارت الدولار.',
+      'usdRateField': '1 دولار = ؟ جنيه',
+      'usdRateInvalid': 'اكتب سعر صحيح',
+      'save': 'حفظ',
+      'removeRate': 'مسح السعر',
+      'usdRateButton': 'سعر الدولار',
+      'paymentFailed': 'معرفناش نسجل الدفعة، جرب تاني',
+      'rateSaved': 'تم حفظ سعر الدولار',
+      'rateRemoved': 'تم مسح سعر الدولار',
+      'rateFailed': 'معرفناش نحفظ السعر، جرب تاني',
       'homeGreeting': 'أهلاً {name}، {attention}',
       'attentionNone': 'مفيش فواتير محتاجة متابعة',
       'attentionOne': 'عندك فاتورة واحدة محتاجة متابعة',
@@ -260,6 +312,27 @@ class AppStrings {
       'clientsTab': 'Clients',
       'contractsTab': 'Contracts',
       'userFirstName': 'Samuel',
+      'recordPayment': 'Record payment',
+      'paymentAmount': 'Amount paid',
+      'paymentRemaining': '{amount} remaining',
+      'paymentDate': 'Date',
+      'paymentToday': 'Today',
+      'confirmPayment': 'Confirm payment',
+      'undo': 'Undo',
+      'paymentTooLarge': 'Amount is more than the remaining',
+      'paidOf': 'of {amount}',
+      'paymentRecorded': 'Payment of {amount} recorded',
+      'usdRateTitle': 'USD rate',
+      'usdRateHint': 'Enter the USD rate in EGP and the USD card shows the approximate amount.',
+      'usdRateField': '1 USD = ? EGP',
+      'usdRateInvalid': 'Enter a valid rate',
+      'save': 'Save',
+      'removeRate': 'Remove rate',
+      'usdRateButton': 'USD rate',
+      'paymentFailed': 'Could not record the payment. Try again',
+      'rateSaved': 'USD rate saved',
+      'rateRemoved': 'USD rate removed',
+      'rateFailed': 'Could not save the rate. Try again',
       'homeGreeting': 'Hi {name}, {attention}',
       'attentionNone': 'no invoices need your attention',
       'attentionOne': '1 invoice needs your attention',

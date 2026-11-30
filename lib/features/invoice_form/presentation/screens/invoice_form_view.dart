@@ -2,7 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_dimens.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../bloc/invoice_form_bloc.dart';
 import '../widgets/invoice_form_body.dart';
@@ -16,23 +17,22 @@ class InvoiceFormView extends StatelessWidget {
   void _onStateChanged(BuildContext context, InvoiceFormState state) {
     final strings = AppStrings.of(context);
     final bloc = context.read<InvoiceFormBloc>();
-    final messenger = ScaffoldMessenger.of(context);
     switch (state.status) {
       case InvoiceFormStatus.saved:
-        messenger.showSnackBar(SnackBar(content: Text(strings.invoiceSaved)));
-        if (state.isEditing) {
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop(state.savedInvoice);
-          }
+        AppSnackBar.show(context, message: strings.invoiceSaved);
+        // Back to the list; Home reloads when the form closes.
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
         } else {
-          // No invoice list exists yet, so a saved new invoice resets the form.
           bloc.add(const InvoiceFormReset());
         }
       case InvoiceFormStatus.saveFailed:
-        messenger.showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+        AppSnackBar.show(context, message: strings.saveFailed, isError: true);
       case InvoiceFormStatus.clientAddFailed:
-        messenger.showSnackBar(
-          SnackBar(content: Text(strings.addClientFailed)),
+        AppSnackBar.show(
+          context,
+          message: strings.addClientFailed,
+          isError: true,
         );
       case InvoiceFormStatus.loading:
       case InvoiceFormStatus.ready:
@@ -51,6 +51,7 @@ class InvoiceFormView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           body: SafeArea(
+            bottom: false,
             child: Column(
               children: [
                 InvoiceFormHeader(
@@ -60,26 +61,23 @@ class InvoiceFormView extends StatelessWidget {
                   onBack: () => Navigator.maybePop(context),
                 ),
                 Expanded(child: _content(context, state)),
-                if (state.isFormVisible)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppDimens.screenPadding,
-                      8,
-                      AppDimens.screenPadding,
-                      16,
-                    ),
-                    child: PrimaryButton(
-                      label: strings.saveInvoice,
-                      onPressed: state.isSaving
-                          ? null
-                          : () => context.read<InvoiceFormBloc>().add(
-                              const InvoiceFormSubmitted(),
-                            ),
-                    ),
-                  ),
               ],
             ),
           ),
+          // The action sits in the scaffold's bottom bar so the snackbar shows
+          // above it instead of covering it.
+          bottomNavigationBar: state.isFormVisible
+              ? BottomActionBar(
+                  child: PrimaryButton(
+                    label: strings.saveInvoice,
+                    onPressed: state.isSaving
+                        ? null
+                        : () => context.read<InvoiceFormBloc>().add(
+                            const InvoiceFormSubmitted(),
+                          ),
+                  ),
+                )
+              : null,
         );
       },
     );

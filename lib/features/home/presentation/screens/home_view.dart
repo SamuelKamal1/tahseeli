@@ -12,8 +12,11 @@ import '../widgets/home_summary_section.dart';
 import '../widgets/invoice_card.dart';
 import '../widgets/invoice_filter_chips.dart';
 import '../widgets/invoice_sort_sheet.dart';
+import '../widgets/record_payment_sheet.dart';
+import '../widgets/usd_rate_sheet.dart';
 
-/// Home layout. The state lives in HomePage; this widget only draws it.
+/// Home layout. The state lives in HomeBloc; this widget only draws it and
+/// collects what the user taps.
 class HomeView extends StatelessWidget {
   const HomeView({
     super.key,
@@ -27,6 +30,8 @@ class HomeView extends StatelessWidget {
     required this.onSortChanged,
     required this.onAddInvoice,
     this.egpPerUsd,
+    this.onPaymentRecorded,
+    this.onRateChanged,
   });
 
   final HomeSummary summary;
@@ -42,9 +47,31 @@ class HomeView extends StatelessWidget {
   /// The user's own EGP-per-USD rate, null when none is set.
   final double? egpPerUsd;
 
+  /// Called with the amount the user confirmed in the payment sheet.
+  final void Function(HomeInvoice invoice, int amountMinor)? onPaymentRecorded;
+
+  /// Called with the rate the user typed, null when they removed it.
+  final void Function(double? egpPerUsd)? onRateChanged;
+
   Future<void> _openSort(BuildContext context) async {
     final picked = await InvoiceSortSheet.show(context, selected: sort);
     if (picked != null) onSortChanged(picked);
+  }
+
+  Future<void> _recordPayment(BuildContext context, HomeInvoice invoice) async {
+    final amount = await RecordPaymentSheet.show(
+      context,
+      invoice: invoice,
+      today: today,
+    );
+    if (amount == null) return;
+    onPaymentRecorded?.call(invoice, amount);
+  }
+
+  Future<void> _openRate(BuildContext context) async {
+    final choice = await UsdRateSheet.show(context, currentRate: egpPerUsd);
+    if (choice == null) return;
+    onRateChanged?.call(choice.egpPerUsd);
   }
 
   @override
@@ -56,6 +83,9 @@ class HomeView extends StatelessWidget {
             HomeHeader(
               attentionCount: attentionCount,
               onOpenSort: () => _openSort(context),
+              onOpenRate: onRateChanged == null
+                  ? null
+                  : () => _openRate(context),
             ),
             Expanded(child: _content(context)),
           ],
@@ -97,8 +127,13 @@ class HomeView extends StatelessWidget {
                   ),
                   itemCount: invoices.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) =>
-                      InvoiceCard(invoice: invoices[index], today: today),
+                  itemBuilder: (context, index) => InvoiceCard(
+                    invoice: invoices[index],
+                    today: today,
+                    onRecordPayment: onPaymentRecorded == null
+                        ? null
+                        : () => _recordPayment(context, invoices[index]),
+                  ),
                 ),
         ),
       ],

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/l10n/language_preview_scope.dart';
 import '../core/theme/app_theme.dart';
+import '../features/home/domain/repositories/payment_repository.dart';
+import '../features/home/domain/repositories/settings_repository.dart';
 import '../features/invoice_form/domain/repositories/client_repository.dart';
 import '../features/invoice_form/domain/repositories/invoice_repository.dart';
 import 'app_shell.dart';
@@ -13,10 +15,14 @@ class TahseeliApp extends StatefulWidget {
     super.key,
     required this.clientRepository,
     required this.invoiceRepository,
+    required this.paymentRepository,
+    required this.settingsRepository,
   });
 
   final ClientRepository clientRepository;
   final InvoiceRepository invoiceRepository;
+  final PaymentRepository paymentRepository;
+  final SettingsRepository settingsRepository;
 
   @override
   State<TahseeliApp> createState() => _TahseeliAppState();
@@ -34,6 +40,12 @@ class _TahseeliAppState extends State<TahseeliApp> {
         ),
         RepositoryProvider<InvoiceRepository>.value(
           value: widget.invoiceRepository,
+        ),
+        RepositoryProvider<PaymentRepository>.value(
+          value: widget.paymentRepository,
+        ),
+        RepositoryProvider<SettingsRepository>.value(
+          value: widget.settingsRepository,
         ),
       ],
       child: MaterialApp(

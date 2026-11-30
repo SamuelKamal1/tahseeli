@@ -37,4 +37,10 @@ class SqliteInvoiceRepository implements InvoiceRepository {
     );
     return rows.isEmpty ? null : InvoiceMapper.fromMap(rows.first);
   }
+
+  @override
+  Future<List<Invoice>> getAll() async {
+    final rows = await _db.query('invoices', orderBy: 'due_date ASC');
+    return rows.map(InvoiceMapper.fromMap).toList();
+  }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/entities/client.dart';
 import 'client_list_tile.dart';
 import 'client_picker_result.dart';
@@ -19,13 +20,9 @@ class ClientPickerSheet extends StatelessWidget {
     required List<Client> clients,
     int? selectedId,
   }) {
-    return showModalBottomSheet<ClientPickerResult>(
-      context: context,
-      backgroundColor: AppColors.card,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return AppSheet.show<ClientPickerResult>(
+      context,
+      showDragHandle: false,
       builder: (_) =>
           ClientPickerSheet(clients: clients, selectedId: selectedId),
     );
@@ -34,14 +31,10 @@ class ClientPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    return SafeArea(
+    return AppSheet(
+      scrollable: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppDimens.screenPadding,
-          16,
-          AppDimens.screenPadding,
-          12,
-        ),
+        padding: const EdgeInsets.only(top: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
