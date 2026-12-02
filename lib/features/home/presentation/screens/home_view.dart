@@ -4,6 +4,7 @@ import '../../../../core/theme/app_dimens.dart';
 import '../../domain/entities/home_filter.dart';
 import '../../domain/entities/home_invoice.dart';
 import '../../domain/entities/home_summary.dart';
+import '../../domain/entities/payment_draft.dart';
 import '../../domain/entities/invoice_sort.dart';
 import '../widgets/empty_invoice_list_view.dart';
 import '../widgets/home_fab.dart';
@@ -30,6 +31,7 @@ class HomeView extends StatelessWidget {
     required this.onSortChanged,
     required this.onAddInvoice,
     this.egpPerUsd,
+    this.onOpenInvoice,
     this.onPaymentRecorded,
     this.onRateChanged,
   });
@@ -47,8 +49,12 @@ class HomeView extends StatelessWidget {
   /// The user's own EGP-per-USD rate, null when none is set.
   final double? egpPerUsd;
 
-  /// Called with the amount the user confirmed in the payment sheet.
-  final void Function(HomeInvoice invoice, int amountMinor)? onPaymentRecorded;
+  /// Tapping an invoice row, which opens its detail screen.
+  final ValueChanged<HomeInvoice>? onOpenInvoice;
+
+  /// Called with what the user confirmed in the payment sheet.
+  final void Function(HomeInvoice invoice, PaymentDraft draft)?
+  onPaymentRecorded;
 
   /// Called with the rate the user typed, null when they removed it.
   final void Function(double? egpPerUsd)? onRateChanged;
@@ -59,13 +65,16 @@ class HomeView extends StatelessWidget {
   }
 
   Future<void> _recordPayment(BuildContext context, HomeInvoice invoice) async {
-    final amount = await RecordPaymentSheet.show(
+    final draft = await RecordPaymentSheet.show(
       context,
-      invoice: invoice,
+      clientName: invoice.clientName,
+      amountMinor: invoice.amountMinor,
+      currency: invoice.currency,
+      remainingMinor: invoice.remainingMinor,
       today: today,
     );
-    if (amount == null) return;
-    onPaymentRecorded?.call(invoice, amount);
+    if (draft == null) return;
+    onPaymentRecorded?.call(invoice, draft);
   }
 
   Future<void> _openRate(BuildContext context) async {
@@ -130,6 +139,9 @@ class HomeView extends StatelessWidget {
                   itemBuilder: (context, index) => InvoiceCard(
                     invoice: invoices[index],
                     today: today,
+                    onTap: onOpenInvoice == null
+                        ? null
+                        : () => onOpenInvoice!(invoices[index]),
                     onRecordPayment: onPaymentRecorded == null
                         ? null
                         : () => _recordPayment(context, invoices[index]),

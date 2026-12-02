@@ -49,6 +49,14 @@ class AppStrings {
   String get whatsappInvalid => _t('whatsappInvalid');
   String get addClientFailed => _t('addClientFailed');
 
+  String get invoice => _t('invoice');
+  String remainingOf(String total) => _fill('remainingOf', {'total': total});
+  String paidWithPercent(String amount, String percent) =>
+      _fill('paidWithPercent', {'amount': amount, 'percent': percent});
+  String get paidInFull => _t('paidInFull');
+  String get noPaymentsYet => _t('noPaymentsYet');
+  String get payment => _t('payment');
+
   String get clientAdded => _t('clientAdded');
   String get add => _t('add');
   String get cancel => _t('cancel');
@@ -254,6 +262,12 @@ class AppStrings {
       'contractsTab': 'العقود',
       'userFirstName': 'سامويل',
       'recordPayment': 'تسجيل دفعة',
+      'invoice': 'فاتورة',
+      'remainingOf': 'المتبقي من أصل {total}',
+      'paidWithPercent': 'اتدفع {amount} ({percent})',
+      'paidInFull': 'مدفوعة بالكامل',
+      'noPaymentsYet': 'لسه مفيش دفعات',
+      'payment': 'دفعة',
       'paymentAmount': 'المبلغ المدفوع',
       'paymentRemaining': 'متبقي {amount}',
       'paymentDate': 'التاريخ',
@@ -367,6 +381,12 @@ class AppStrings {
       'contractsTab': 'Contracts',
       'userFirstName': 'Samuel',
       'recordPayment': 'Record payment',
+      'invoice': 'Invoice',
+      'remainingOf': 'Remaining of {total}',
+      'paidWithPercent': '{amount} paid ({percent})',
+      'paidInFull': 'Paid in full',
+      'noPaymentsYet': 'No payments yet',
+      'payment': 'Payment',
       'paymentAmount': 'Amount paid',
       'paymentRemaining': '{amount} remaining',
       'paymentDate': 'Date',

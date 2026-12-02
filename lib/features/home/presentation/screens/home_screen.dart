@@ -7,7 +7,11 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/utils/date_only.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../invoice_detail/domain/mappers/invoice_detail_mapper.dart';
+import '../../../invoice_detail/presentation/screens/invoice_detail_page.dart';
 import '../../../invoice_form/presentation/screens/invoice_form_page.dart';
+import '../../domain/entities/home_invoice.dart';
+import '../../domain/repositories/payment_repository.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_feedback.dart';
@@ -26,6 +30,32 @@ class HomeScreen extends StatelessWidget {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const InvoiceFormPage()));
     bloc.add(const HomeReloadRequested());
+  }
+
+  /// Opens one invoice with the payments stored against it, and records what
+  /// the user confirms there through the same bloc Home uses.
+  Future<void> _openInvoice(BuildContext context, HomeInvoice invoice) async {
+    final bloc = context.read<HomeBloc>();
+    final today = dateOnly(DateTime.now());
+    final payments = await context.read<PaymentRepository>().getAll();
+    if (!context.mounted) return;
+    await Navigator.of(context).push(
+      InvoiceDetailPage.route(
+        detail: InvoiceDetailMapper.fromHome(
+          invoice,
+          payments.where((payment) => payment.invoiceId == invoice.id),
+          today: today,
+        ),
+        today: today,
+        onPaymentRecorded: (draft) => bloc.add(
+          HomePaymentSubmitted(
+            invoiceId: invoice.id,
+            amountMinor: draft.amountMinor,
+            paidOn: draft.paidOn,
+          ),
+        ),
+      ),
+    );
   }
 
   void _showFeedback(
@@ -100,14 +130,14 @@ class HomeScreen extends StatelessWidget {
           onSortChanged: (sort) =>
               context.read<HomeBloc>().add(HomeSortChanged(sort)),
           onAddInvoice: () => unawaited(_openInvoiceForm(context)),
-          onPaymentRecorded: (invoice, amountMinor) =>
-              context.read<HomeBloc>().add(
-                HomePaymentSubmitted(
-                  invoiceId: invoice.id,
-                  amountMinor: amountMinor,
-                  paidOn: today,
-                ),
-              ),
+          onOpenInvoice: (invoice) => unawaited(_openInvoice(context, invoice)),
+          onPaymentRecorded: (invoice, draft) => context.read<HomeBloc>().add(
+            HomePaymentSubmitted(
+              invoiceId: invoice.id,
+              amountMinor: draft.amountMinor,
+              paidOn: draft.paidOn,
+            ),
+          ),
           onRateChanged: (rate) =>
               context.read<HomeBloc>().add(HomeRateSubmitted(rate)),
         );

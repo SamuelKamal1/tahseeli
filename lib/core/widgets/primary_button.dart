@@ -8,10 +8,14 @@ class PrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Optional icon before the label, for an action that adds something.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,16 @@ class PrimaryButton extends StatelessWidget {
           textStyle: Theme.of(context).textTheme.labelLarge
               ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
         ),
-        child: Text(label),
+        child: icon == null
+            ? Text(label)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                  Text(label),
+                ],
+              ),
       ),
     );
   }

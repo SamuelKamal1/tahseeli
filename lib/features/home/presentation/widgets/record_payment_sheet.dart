@@ -11,29 +11,47 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/field_label.dart';
 import '../../../../core/widgets/form_box.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../domain/entities/home_invoice.dart';
+import '../../../../core/money/currency.dart';
+import '../../domain/entities/payment_draft.dart';
 
 /// Bottom sheet that records one payment against an invoice. It allows a part
 /// of the amount, so a client paying in instalments is covered.
 class RecordPaymentSheet extends StatefulWidget {
   const RecordPaymentSheet({
     super.key,
-    required this.invoice,
+    required this.clientName,
+    required this.amountMinor,
+    required this.currency,
+    required this.remainingMinor,
     required this.today,
   });
 
-  final HomeInvoice invoice;
+  final String clientName;
+  final int amountMinor;
+  final Currency currency;
+
+  /// What the client still owes, which caps the amount.
+  final int remainingMinor;
   final DateTime today;
 
-  /// Returns the paid amount in minor units, or null when dismissed.
-  static Future<int?> show(
+  /// Returns what the user confirmed, or null when dismissed.
+  static Future<PaymentDraft?> show(
     BuildContext context, {
-    required HomeInvoice invoice,
+    required String clientName,
+    required int amountMinor,
+    required Currency currency,
+    required int remainingMinor,
     required DateTime today,
   }) {
-    return AppSheet.show<int>(
+    return AppSheet.show<PaymentDraft>(
       context,
-      builder: (_) => RecordPaymentSheet(invoice: invoice, today: today),
+      builder: (_) => RecordPaymentSheet(
+        clientName: clientName,
+        amountMinor: amountMinor,
+        currency: currency,
+        remainingMinor: remainingMinor,
+        today: today,
+      ),
     );
   }
 
@@ -43,7 +61,7 @@ class RecordPaymentSheet extends StatefulWidget {
 
 class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   late final TextEditingController _amount = TextEditingController(
-    text: AmountParser.format(widget.invoice.remainingMinor),
+    text: AmountParser.format(widget.remainingMinor),
   );
   late DateTime _date = widget.today;
   String? _error;
@@ -61,11 +79,12 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
       setState(() => _error = strings.amountInvalid);
       return;
     }
-    if (parsed > widget.invoice.remainingMinor) {
+    if (parsed > widget.remainingMinor) {
       setState(() => _error = strings.paymentTooLarge);
       return;
     }
-    Navigator.of(context).pop(parsed);
+    Navigator.of(context)
+        .pop(PaymentDraft(amountMinor: parsed, paidOn: dateOnly(_date)));
   }
 
   Future<void> _pickDate() async {
@@ -83,13 +102,13 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
     final strings = AppStrings.of(context);
     final language = strings.locale.languageCode;
     final total = MoneyFormatter.label(
-      widget.invoice.amountMinor,
-      widget.invoice.currency,
+      widget.amountMinor,
+      widget.currency,
       isArabic: strings.isArabic,
     );
     final remaining = MoneyFormatter.label(
-      widget.invoice.remainingMinor,
-      widget.invoice.currency,
+      widget.remainingMinor,
+      widget.currency,
       isArabic: strings.isArabic,
     );
     final dateLabel = dateOnly(_date) == dateOnly(widget.today)
@@ -106,7 +125,7 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            '${widget.invoice.clientName} · $total',
+            '${widget.clientName} · $total',
             style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 16),
