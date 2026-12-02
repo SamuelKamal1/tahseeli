@@ -1,18 +1,21 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/money/currency.dart';
 import '../../../../core/utils/name_initial.dart';
 import '../../../../core/utils/search_text.dart';
 
 /// One row of the clients list: the client plus what he still owes.
+///
+/// Money is kept per currency because it is collected per currency: a client
+/// can owe pounds on one invoice and dollars on another, and the two are never
+/// added together.
 class ClientSummary extends Equatable {
   const ClientSummary({
     required this.id,
     required this.name,
     required this.openInvoiceCount,
     required this.hasOverdue,
-    required this.outstandingMinor,
-    this.currency = Currency.egp,
+    this.outstandingEgpMinor = 0,
+    this.outstandingUsdMinor = 0,
   });
 
   final int id;
@@ -24,12 +27,17 @@ class ClientSummary extends Equatable {
   /// At least one of those invoices is past its due date.
   final bool hasOverdue;
 
-  /// What is left to collect, after partial payments.
-  final int outstandingMinor;
+  /// What is left to collect in pounds, after partial payments.
+  final int outstandingEgpMinor;
 
-  final Currency currency;
+  /// What is left to collect in dollars, after partial payments.
+  final int outstandingUsdMinor;
 
-  bool get hasOutstanding => outstandingMinor > 0;
+  bool get hasEgpOutstanding => outstandingEgpMinor > 0;
+
+  bool get hasUsdOutstanding => outstandingUsdMinor > 0;
+
+  bool get hasOutstanding => hasEgpOutstanding || hasUsdOutstanding;
 
   /// True when [query] matches the name, however it was typed: an empty query
   /// matches everything.
@@ -47,7 +55,7 @@ class ClientSummary extends Equatable {
     name,
     openInvoiceCount,
     hasOverdue,
-    outstandingMinor,
-    currency,
+    outstandingEgpMinor,
+    outstandingUsdMinor,
   ];
 }

@@ -53,3 +53,4 @@ app.*.map.json
 0003-home-ui.patch
 0004-home-logic.patch
 0005-clients-ui.patch
+0006-clients-logic.patch

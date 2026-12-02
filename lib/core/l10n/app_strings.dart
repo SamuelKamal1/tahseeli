@@ -48,6 +48,8 @@ class AppStrings {
   String get whatsappOptional => _t('whatsappOptional');
   String get whatsappInvalid => _t('whatsappInvalid');
   String get addClientFailed => _t('addClientFailed');
+
+  String get clientAdded => _t('clientAdded');
   String get add => _t('add');
   String get cancel => _t('cancel');
 
@@ -243,6 +245,7 @@ class AppStrings {
       'whatsappOptional': 'رقم واتساب (اختياري)',
       'whatsappInvalid': 'الرقم غير صحيح',
       'addClientFailed': 'معرفناش نضيف العميل، جرب تاني',
+      'clientAdded': 'تم إضافة العميل',
       'add': 'إضافة',
       'cancel': 'إلغاء',
       'appName': 'تحصيلي',
@@ -355,6 +358,7 @@ class AppStrings {
       'whatsappOptional': 'WhatsApp number (optional)',
       'whatsappInvalid': 'Number is not valid',
       'addClientFailed': 'Could not add the client. Try again',
+      'clientAdded': 'Client added',
       'add': 'Add',
       'cancel': 'Cancel',
       'appName': 'Tahseeli',

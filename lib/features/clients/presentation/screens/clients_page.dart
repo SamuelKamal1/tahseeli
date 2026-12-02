@@ -1,65 +1,35 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/money/currency.dart';
-import '../../../../core/utils/search_text.dart';
-import '../../../invoice_form/presentation/widgets/add_client_sheet.dart';
-import '../../data/mock/mock_clients.dart';
-import '../../domain/entities/client_summary.dart';
-import 'clients_view.dart';
+import '../../../home/domain/repositories/payment_repository.dart';
+import '../../../invoice_form/domain/repositories/client_repository.dart';
+import '../../../invoice_form/domain/repositories/invoice_repository.dart';
+import '../../../invoice_form/domain/usecases/add_client.dart';
+import '../../domain/usecases/load_clients.dart';
+import '../bloc/clients_bloc.dart';
+import '../bloc/clients_event.dart';
+import 'clients_screen.dart';
 
-/// Clients tab. Sample data for now; the logic phase reads the database.
-class ClientsPage extends StatefulWidget {
-  const ClientsPage({super.key});
+/// Clients tab: builds the bloc from the repositories the app provides.
+class ClientsPage extends StatelessWidget {
+  const ClientsPage({super.key, this.isActive = true});
 
-  @override
-  State<ClientsPage> createState() => _ClientsPageState();
-}
-
-class _ClientsPageState extends State<ClientsPage> {
-  final List<ClientSummary> _clients = List.of(mockClients());
-  String _query = '';
-
-  /// Only EGP counts in the header total, like the Home cards.
-  int get _outstandingMinor => _clients
-      .where((client) => client.currency == Currency.egp)
-      .fold(0, (sum, client) => sum + client.outstandingMinor);
-
-  bool get _hasQuery => searchFold(_query).isNotEmpty;
-
-  List<ClientSummary> get _visible {
-    if (!_hasQuery) return _clients;
-    return _clients.where((client) => client.matchesQuery(_query)).toList();
-  }
-
-  int get _nextId =>
-      _clients.fold(0, (max, client) => client.id > max ? client.id : max) + 1;
-
-  Future<void> _addClient() async {
-    final data = await AddClientSheet.show(context);
-    if (data == null || !mounted) return;
-    setState(() {
-      _clients.insert(
-        0,
-        ClientSummary(
-          id: _nextId,
-          name: data.name,
-          openInvoiceCount: 0,
-          hasOverdue: false,
-          outstandingMinor: 0,
-        ),
-      );
-    });
-  }
+  /// False while another tab is showing, so the tab can reload its dues when it
+  /// comes back into view.
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
-    return ClientsView(
-      clients: _visible,
-      totalClients: _clients.length,
-      outstandingMinor: _outstandingMinor,
-      isSearching: _hasQuery,
-      onQueryChanged: (query) => setState(() => _query = query),
-      onAddClient: _addClient,
+    return BlocProvider<ClientsBloc>(
+      create: (context) => ClientsBloc(
+        loadClients: LoadClients(
+          clientRepository: context.read<ClientRepository>(),
+          invoiceRepository: context.read<InvoiceRepository>(),
+          paymentRepository: context.read<PaymentRepository>(),
+        ),
+        addClient: AddClient(context.read<ClientRepository>()),
+      )..add(const ClientsStarted()),
+      child: ClientsScreen(isActive: isActive),
     );
   }
 }

@@ -12,10 +12,14 @@ class InMemoryClientRepository implements ClientRepository {
 
   final List<Client> _clients;
   bool failOnAdd = false;
+  bool failOnGetAll = false;
   int _nextId = 100;
 
   @override
-  Future<List<Client>> getAll() async => List.of(_clients);
+  Future<List<Client>> getAll() async {
+    if (failOnGetAll) throw StateError('load failed');
+    return List.of(_clients);
+  }
 
   @override
   Future<Client> add({required String name, String? whatsapp}) async {

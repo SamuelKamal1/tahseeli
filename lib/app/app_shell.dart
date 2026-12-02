@@ -23,7 +23,11 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       body: IndexedStack(
         index: _tab.index,
-        children: const [HomePage(), ClientsPage(), ContractsPage()],
+        children: [
+          const HomePage(),
+          ClientsPage(isActive: _tab == AppTab.clients),
+          const ContractsPage(),
+        ],
       ),
       bottomNavigationBar: AppBottomNav(
         current: _tab,
