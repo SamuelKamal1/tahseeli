@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/load_failed_view.dart';
 import '../../../invoice_form/presentation/widgets/add_client_sheet.dart';
 import '../bloc/clients_bloc.dart';
 import '../bloc/clients_event.dart';
 import '../bloc/clients_feedback.dart';
 import '../bloc/clients_state.dart';
-import '../widgets/clients_load_failed_view.dart';
 import 'clients_view.dart';
 
 /// Reads the state from [ClientsBloc], shows its messages and draws the tab.
@@ -64,7 +64,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (state.status == ClientsStatus.failed) {
-          return ClientsLoadFailedView(
+          return LoadFailedView(
             onRetry: () =>
                 context.read<ClientsBloc>().add(const ClientsStarted()),
           );

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/primary_button.dart';
+import '../l10n/app_strings.dart';
+import '../theme/app_colors.dart';
+import 'primary_button.dart';
 
-/// Shown when the invoices could not be read from the phone.
-class HomeLoadFailedView extends StatelessWidget {
-  const HomeLoadFailedView({super.key, required this.onRetry});
+/// Shown when the data a screen needs could not be read from the phone.
+class LoadFailedView extends StatelessWidget {
+  const LoadFailedView({super.key, required this.onRetry});
 
   final VoidCallback onRetry;
 

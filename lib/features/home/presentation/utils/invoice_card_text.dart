@@ -13,17 +13,21 @@ abstract final class InvoiceCardText {
     required DateTime today,
   }) {
     final language = strings.locale.languageCode;
-    switch (invoice.status) {
-      case InvoiceStatus.dueSoon:
-      case InvoiceStatus.overdue:
-        final due = AppDateFormatter.short(invoice.dueDate, language);
-        return '${invoice.description} · ${strings.dueOn(due)}';
-      case InvoiceStatus.paid:
-        final paidOn = invoice.paidOn;
-        if (paidOn == null) return invoice.description;
-        final paid = AppDateFormatter.short(paidOn, language);
-        return '${invoice.description} · ${strings.paidOn(paid)}';
-    }
+    final description = invoice.description.trim();
+    final date = switch (invoice.status) {
+      InvoiceStatus.dueSoon || InvoiceStatus.overdue => strings.dueOn(
+        AppDateFormatter.short(invoice.dueDate, language),
+      ),
+      InvoiceStatus.paid => switch (invoice.paidOn) {
+        final paidOn? => strings.paidOn(
+          AppDateFormatter.short(paidOn, language),
+        ),
+        null => '',
+      },
+    };
+    if (description.isEmpty) return date;
+    if (date.isEmpty) return description;
+    return '$description · $date';
   }
 
   static String statusLabel(

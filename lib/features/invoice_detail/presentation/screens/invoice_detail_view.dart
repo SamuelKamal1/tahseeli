@@ -23,12 +23,16 @@ class InvoiceDetailView extends StatelessWidget {
     required this.detail,
     required this.today,
     required this.onBack,
+    this.onEdit,
     this.onRecordPayment,
   });
 
   final InvoiceDetail detail;
   final DateTime today;
   final VoidCallback onBack;
+
+  /// Tapping the edit button. Null hides it.
+  final VoidCallback? onEdit;
 
   /// Tapping the main action. Null hides the action bar, as on a settled
   /// invoice.
@@ -38,6 +42,8 @@ class InvoiceDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final status = detail.statusOn(today);
+    final description = detail.description.trim();
+    final number = '${strings.invoice} ${isolate('#${detail.id}')}';
     final isPaid = status == InvoiceStatus.paid;
     final action = onRecordPayment;
     return Scaffold(
@@ -47,8 +53,8 @@ class InvoiceDetailView extends StatelessWidget {
         child: Column(
           children: [
             InvoiceDetailHeader(
-              title: isolate(detail.description),
-              subtitle: '${strings.invoice} ${isolate('#${detail.id}')}',
+              title: description.isEmpty ? number : isolate(description),
+              subtitle: description.isEmpty ? null : number,
               status: status,
               statusLabel: InvoiceDetailText.statusLabel(
                 detail,
@@ -56,6 +62,7 @@ class InvoiceDetailView extends StatelessWidget {
                 today: today,
               ),
               onBack: onBack,
+              onEdit: onEdit,
             ),
             Expanded(
               child: ListView(

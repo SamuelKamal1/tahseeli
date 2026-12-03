@@ -13,6 +13,8 @@ import 'package:tahseeli/features/invoice_detail/domain/entities/invoice_detail.
 import 'package:tahseeli/features/invoice_detail/domain/entities/payment_record.dart';
 import 'package:tahseeli/features/invoice_detail/domain/mappers/invoice_detail_mapper.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/screens/invoice_detail_view.dart';
+import 'package:tahseeli/features/invoice_form/presentation/screens/invoice_form_page.dart';
+import 'package:tahseeli/features/invoice_detail/presentation/widgets/edit_icon_button.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/widgets/payment_row.dart';
 
 import '../support/fake_repositories.dart';
@@ -157,6 +159,7 @@ void main() {
       required InvoiceDetail detail,
       Locale locale = const Locale('ar'),
       VoidCallback? onRecordPayment,
+      VoidCallback? onEdit,
     }) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
@@ -175,6 +178,7 @@ void main() {
             detail: detail,
             today: today,
             onBack: () {},
+            onEdit: onEdit,
             onRecordPayment: onRecordPayment,
           ),
         ),
@@ -205,6 +209,25 @@ void main() {
       expect(find.textContaining('تطوير تطبيق'), findsOneWidget);
       expect(find.textContaining('يستحق 15 نوف'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsOneWidget);
+    });
+
+    testWidgets('leads with the number when there is no description', (
+      tester,
+    ) async {
+      final detail = InvoiceDetail(
+        id: 1043,
+        clientName: 'أحمد سامي',
+        description: '   ',
+        amountMinor: 600000,
+        currency: Currency.egp,
+        dueDate: daysFromToday(3),
+        payments: const [],
+      );
+      await pumpDetail(tester, detail: detail, onRecordPayment: () {});
+
+      final titles = find.textContaining('#1043');
+      expect(titles, findsOneWidget);
+      expect(tester.widget<Text>(titles).style?.fontSize, 20);
     });
 
     testWidgets('says so while nothing has been paid', (tester) async {
@@ -244,6 +267,7 @@ void main() {
       expect(find.textContaining('#1044'), findsOneWidget);
       expect(find.text('\$450'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.byType(EditIconButton), findsNothing);
     });
 
     testWidgets('records a payment when the action is tapped', (tester) async {
@@ -257,6 +281,39 @@ void main() {
       await tester.tap(find.text('تسجيل دفعة'));
       await tester.pumpAndSettle();
       expect(tapped, 1);
+    });
+
+    testWidgets('offers the edit action when there is one', (tester) async {
+      var edits = 0;
+      await pumpDetail(
+        tester,
+        detail: overdueDetail(),
+        onRecordPayment: () {},
+        onEdit: () => edits++,
+      );
+
+      expect(find.byType(EditIconButton), findsOneWidget);
+      await tester.tap(find.byType(EditIconButton));
+      await tester.pumpAndSettle();
+      expect(edits, 1);
+    });
+
+    testWidgets('keeps the edit action on a settled invoice', (tester) async {
+      final detail = InvoiceDetail(
+        id: 1044,
+        clientName: 'Yara Design',
+        description: 'واجهة موقع',
+        amountMinor: 45000,
+        currency: Currency.usd,
+        dueDate: daysFromToday(-9),
+        payments: [
+          PaymentRecord(amountMinor: 45000, paidOn: daysFromToday(-8)),
+        ],
+      );
+      await pumpDetail(tester, detail: detail, onEdit: () {});
+
+      expect(find.byType(EditIconButton), findsOneWidget);
+      expect(find.text('تسجيل دفعة'), findsNothing);
     });
 
     testWidgets('writes the screen in English too', (tester) async {
@@ -312,7 +369,7 @@ void main() {
     expect(find.byType(InvoiceDetailView), findsOneWidget);
   });
 
-  testWidgets('records a payment from the detail and goes back to Home', (
+  testWidgets('records a payment from the detail and stays on the invoice', (
     tester,
   ) async {
     final clients = InMemoryClientRepository();
@@ -342,6 +399,8 @@ void main() {
 
     await tester.tap(find.byType(InvoiceCard).first);
     await tester.pumpAndSettle();
+    final before = (await payments.getAll()).length;
+
     await tester.tap(find.text('تسجيل دفعة'));
     await tester.pumpAndSettle();
     expect(find.text('تأكيد الدفع'), findsOneWidget);
@@ -349,8 +408,90 @@ void main() {
     await tester.tap(find.text('تأكيد الدفع'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(InvoiceDetailView), findsNothing);
-    expect(find.byType(InvoiceCard), findsWidgets);
-    expect(await payments.getAll(), isNotEmpty);
+    // The screen stays on the invoice it changed, with the payment on it.
+    expect(find.byType(InvoiceDetailView), findsOneWidget);
+    expect(await payments.getAll(), hasLength(before + 1));
+    expect(find.textContaining('تم تسجيل دفعة'), findsOneWidget);
+    expect(find.text('تراجع'), findsOneWidget);
+  });
+
+  testWidgets('undoing a payment from the detail takes it out again', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    await seedHome(
+      clients: clients,
+      invoices: invoices,
+      payments: payments,
+      today: dateOnly(DateTime.now()),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+    final before = (await payments.getAll()).length;
+
+    await tester.tap(find.text('تسجيل دفعة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تأكيد الدفع'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+
+    expect(await payments.getAll(), hasLength(before));
+    expect(find.byType(InvoiceDetailView), findsOneWidget);
+  });
+
+  testWidgets('editing from the detail opens the form on that invoice', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    await seedHome(
+      clients: clients,
+      invoices: invoices,
+      payments: payments,
+      today: dateOnly(DateTime.now()),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(EditIconButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InvoiceFormPage), findsOneWidget);
+    expect(find.text('Work'), findsWidgets);
   });
 }

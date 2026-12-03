@@ -1,67 +1,47 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../home/domain/entities/payment_draft.dart';
-import '../../../home/presentation/widgets/record_payment_sheet.dart';
-import '../../domain/entities/invoice_detail.dart';
-import 'invoice_detail_view.dart';
+import '../../../home/domain/repositories/payment_repository.dart';
+import '../../../home/domain/usecases/record_payment.dart';
+import '../../../home/domain/usecases/undo_payment.dart';
+import '../../../invoice_form/domain/repositories/client_repository.dart';
+import '../../../invoice_form/domain/repositories/invoice_repository.dart';
+import '../../domain/usecases/load_invoice_detail.dart';
+import '../bloc/invoice_detail_bloc.dart';
+import '../bloc/invoice_detail_event.dart';
+import 'invoice_detail_screen.dart';
 
-/// Opens the invoice detail screen and takes the payment recorded from it.
+/// Opens one invoice and builds the bloc that reads it from the phone.
 class InvoiceDetailPage extends StatelessWidget {
-  const InvoiceDetailPage({
-    super.key,
-    required this.detail,
-    required this.today,
-    this.onPaymentRecorded,
-  });
+  const InvoiceDetailPage({super.key, required this.invoiceId, this.now});
 
-  final InvoiceDetail detail;
-  final DateTime today;
+  /// The invoice to show.
+  final int invoiceId;
 
-  /// Called with what the user confirmed. Null on a settled invoice, where
-  /// there is nothing left to record.
-  final ValueChanged<PaymentDraft>? onPaymentRecorded;
+  /// The clock the screen reads dates from. Tests pass a fixed one.
+  final DateTime Function()? now;
 
-  static Route<void> route({
-    required InvoiceDetail detail,
-    required DateTime today,
-    ValueChanged<PaymentDraft>? onPaymentRecorded,
-  }) {
+  static Route<void> route({required int invoiceId, DateTime Function()? now}) {
     return MaterialPageRoute<void>(
-      builder: (_) => InvoiceDetailPage(
-        detail: detail,
-        today: today,
-        onPaymentRecorded: onPaymentRecorded,
-      ),
+      builder: (_) => InvoiceDetailPage(invoiceId: invoiceId, now: now),
     );
-  }
-
-  /// Opens the payment sheet and goes back to Home once it closes, so the
-  /// payment is confirmed where the invoice list already shows it.
-  Future<void> _recordPayment(BuildContext context) async {
-    final record = onPaymentRecorded;
-    if (record == null) return;
-    final draft = await RecordPaymentSheet.show(
-      context,
-      clientName: detail.clientName,
-      amountMinor: detail.amountMinor,
-      currency: detail.currency,
-      remainingMinor: detail.remainingMinor,
-      today: today,
-    );
-    if (draft == null || !context.mounted) return;
-    record(draft);
-    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    return InvoiceDetailView(
-      detail: detail,
-      today: today,
-      onBack: () => Navigator.of(context).pop(),
-      onRecordPayment: onPaymentRecorded == null
-          ? null
-          : () => _recordPayment(context),
+    return BlocProvider<InvoiceDetailBloc>(
+      create: (context) => InvoiceDetailBloc(
+        invoiceId: invoiceId,
+        loadInvoiceDetail: LoadInvoiceDetail(
+          invoiceRepository: context.read<InvoiceRepository>(),
+          clientRepository: context.read<ClientRepository>(),
+          paymentRepository: context.read<PaymentRepository>(),
+        ),
+        recordPayment: RecordPayment(context.read<PaymentRepository>()),
+        undoPayment: UndoPayment(context.read<PaymentRepository>()),
+        now: now,
+      )..add(const InvoiceDetailStarted()),
+      child: const InvoiceDetailScreen(),
     );
   }
 }

@@ -1,0 +1,135 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/money/money_formatter.dart';
+import '../../../../core/utils/date_only.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/load_failed_view.dart';
+import '../../../home/presentation/widgets/record_payment_sheet.dart';
+import '../../../invoice_form/presentation/screens/invoice_form_page.dart';
+import '../../domain/entities/invoice_detail.dart';
+import '../bloc/invoice_detail_bloc.dart';
+import '../bloc/invoice_detail_event.dart';
+import '../bloc/invoice_detail_feedback.dart';
+import '../bloc/invoice_detail_state.dart';
+import '../widgets/invoice_detail_shell.dart';
+import 'invoice_detail_view.dart';
+
+/// Reads the state from [InvoiceDetailBloc], shows its messages and draws the
+/// invoice.
+class InvoiceDetailScreen extends StatelessWidget {
+  const InvoiceDetailScreen({super.key});
+
+  /// Opens the form on this invoice and reloads when it closes, so an edit is
+  /// on screen straight away.
+  Future<void> _openForm(BuildContext context) async {
+    final bloc = context.read<InvoiceDetailBloc>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InvoiceFormPage(invoiceId: bloc.invoiceId),
+      ),
+    );
+    if (!context.mounted) return;
+    bloc.add(const InvoiceDetailReloadRequested());
+  }
+
+  /// Opens the payment sheet and records what the user confirmed. The screen
+  /// stays open on the invoice it just changed.
+  Future<void> _recordPayment(
+    BuildContext context,
+    InvoiceDetail detail,
+    DateTime today,
+  ) async {
+    final bloc = context.read<InvoiceDetailBloc>();
+    final draft = await RecordPaymentSheet.show(
+      context,
+      clientName: detail.clientName,
+      amountMinor: detail.amountMinor,
+      currency: detail.currency,
+      remainingMinor: detail.remainingMinor,
+      today: today,
+    );
+    if (draft == null) return;
+    bloc.add(
+      InvoiceDetailPaymentSubmitted(
+        amountMinor: draft.amountMinor,
+        paidOn: draft.paidOn,
+      ),
+    );
+  }
+
+  void _showFeedback(BuildContext context, InvoiceDetailFeedback? feedback) {
+    if (feedback == null) return;
+    final strings = AppStrings.of(context);
+    switch (feedback.kind) {
+      case InvoiceDetailFeedbackKind.paymentRecorded:
+        final amount = feedback.amountMinor;
+        final currency = feedback.currency;
+        AppSnackBar.show(
+          context,
+          message: amount == null || currency == null
+              ? strings.paymentRecorded('')
+              : strings.paymentRecorded(
+                  MoneyFormatter.label(
+                    amount,
+                    currency,
+                    isArabic: strings.isArabic,
+                  ),
+                ),
+          actionLabel: feedback.paymentId == null ? null : strings.undo,
+          onAction: feedback.paymentId == null
+              ? null
+              : () => context.read<InvoiceDetailBloc>().add(
+                  InvoiceDetailPaymentUndoRequested(feedback.paymentId!),
+                ),
+        );
+      case InvoiceDetailFeedbackKind.paymentFailed:
+        AppSnackBar.show(
+          context,
+          message: strings.paymentFailed,
+          isError: true,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<InvoiceDetailBloc, InvoiceDetailState>(
+      listenWhen: (previous, current) =>
+          previous.feedback?.id != current.feedback?.id,
+      listener: (context, state) => _showFeedback(context, state.feedback),
+      builder: (context, state) {
+        final detail = state.detail;
+        final today = dateOnly(state.today ?? DateTime.now());
+        if (state.status == InvoiceDetailStatus.loading) {
+          return InvoiceDetailShell(
+            onBack: () => Navigator.of(context).pop(),
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (state.status == InvoiceDetailStatus.failed || detail == null) {
+          return InvoiceDetailShell(
+            onBack: () => Navigator.of(context).pop(),
+            child: LoadFailedView(
+              onRetry: () => context.read<InvoiceDetailBloc>().add(
+                const InvoiceDetailStarted(),
+              ),
+            ),
+          );
+        }
+        return InvoiceDetailView(
+          detail: detail,
+          today: today,
+          onBack: () => Navigator.of(context).pop(),
+          onEdit: () => unawaited(_openForm(context)),
+          onRecordPayment: detail.isPaid
+              ? null
+              : () => unawaited(_recordPayment(context, detail, today)),
+        );
+      },
+    );
+  }
+}
