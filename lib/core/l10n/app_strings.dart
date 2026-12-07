@@ -101,6 +101,25 @@ class AppStrings {
   String get rateRemoved => _t('rateRemoved');
   String get rateFailed => _t('rateFailed');
 
+  String get sendReminder => _t('sendReminder');
+  String get reminderTitle => _t('reminderTitle');
+  String get reminderTone => _t('reminderTone');
+  String get toneGentle => _t('toneGentle');
+  String get toneNeutral => _t('toneNeutral');
+  String get toneFirm => _t('toneFirm');
+  String get reminderLanguage => _t('reminderLanguage');
+  String get languageArabic => _t('languageArabic');
+  String get languageEnglish => _t('languageEnglish');
+  String get reminderPreview => _t('reminderPreview');
+  String get reminderAutoFill => _t('reminderAutoFill');
+  String get reminderOpenWhatsApp => _t('reminderOpenWhatsApp');
+  String get reminderCopied => _t('reminderCopied');
+  String get reminderEditHint => _t('reminderEditHint');
+  String get reminderEditing => _t('reminderEditing');
+  String get reminderEdited => _t('reminderEdited');
+  String get reminderRestore => _t('reminderRestore');
+  String get reminderDone => _t('reminderDone');
+
   /// "أهلاً سامويل، عندك 3 فواتير محتاجة متابعة" / "Hi Samuel, 3 invoices need your attention".
   String homeGreeting(int attentionCount) => _fill('homeGreeting', {
     'name': userFirstName,
@@ -340,6 +359,25 @@ class AppStrings {
       'emptyInvoices': 'مفيش فواتير في الفلتر ده',
       'comingSoon': 'قريباً',
       'contractsComingSoon': 'شاشة العقود لسه بتتبني',
+      'sendReminder': 'إرسال تذكير',
+      'reminderTitle': 'رسالة تذكير',
+      'reminderTone': 'نبرة الرسالة',
+      'toneGentle': 'لطيف',
+      'toneNeutral': 'عادي',
+      'toneFirm': 'حازم',
+      'reminderLanguage': 'لغة الرسالة',
+      'languageArabic': 'عربي',
+      'languageEnglish': 'English',
+      'reminderPreview': 'معاينة الرسالة',
+      'reminderAutoFill':
+          'بيتضاف تلقائي: اسم العميل، الوصف، المبلغ، وتاريخ الاستحقاق',
+      'reminderOpenWhatsApp': 'فتح واتساب بالرسالة',
+      'reminderCopied': 'الرسالة اتنسخت، الصقها في واتساب',
+      'reminderEditHint': 'اضغط على الرسالة لو عايز تعدلها',
+      'reminderEditing': 'بتعدل الرسالة',
+      'reminderEdited': 'الرسالة معدّلة',
+      'reminderRestore': 'رجّع الأصلي',
+      'reminderDone': 'تم',
     },
     'en': {
       'newInvoice': 'New invoice',
@@ -459,6 +497,25 @@ class AppStrings {
       'emptyInvoices': 'No invoices in this filter',
       'comingSoon': 'Coming soon',
       'contractsComingSoon': 'The contracts screen is still being built',
+      'sendReminder': 'Send reminder',
+      'reminderTitle': 'Payment reminder',
+      'reminderTone': 'Tone',
+      'toneGentle': 'Gentle',
+      'toneNeutral': 'Neutral',
+      'toneFirm': 'Firm',
+      'reminderLanguage': 'Message language',
+      'languageArabic': 'العربية',
+      'languageEnglish': 'English',
+      'reminderPreview': 'Preview',
+      'reminderAutoFill':
+          'Auto-filled: client name, description, amount, and due date',
+      'reminderOpenWhatsApp': 'Open in WhatsApp',
+      'reminderCopied': 'Message copied, paste it in WhatsApp',
+      'reminderEditHint': 'Tap the message to edit it',
+      'reminderEditing': 'Editing the message',
+      'reminderEdited': 'Message edited',
+      'reminderRestore': 'Restore original',
+      'reminderDone': 'Done',
     },
   };
 }

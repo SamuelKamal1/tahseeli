@@ -14,6 +14,7 @@ import 'package:tahseeli/features/invoice_detail/domain/entities/payment_record.
 import 'package:tahseeli/features/invoice_detail/domain/mappers/invoice_detail_mapper.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/screens/invoice_detail_view.dart';
 import 'package:tahseeli/features/invoice_form/presentation/screens/invoice_form_page.dart';
+import 'package:tahseeli/features/reminder/presentation/screens/reminder_screen.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/widgets/edit_icon_button.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/widgets/payment_row.dart';
 
@@ -160,6 +161,7 @@ void main() {
       Locale locale = const Locale('ar'),
       VoidCallback? onRecordPayment,
       VoidCallback? onEdit,
+      VoidCallback? onSendReminder,
     }) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
@@ -180,6 +182,7 @@ void main() {
             onBack: () {},
             onEdit: onEdit,
             onRecordPayment: onRecordPayment,
+            onSendReminder: onSendReminder,
           ),
         ),
       );
@@ -267,6 +270,7 @@ void main() {
       expect(find.textContaining('#1044'), findsOneWidget);
       expect(find.text('\$450'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.text('إرسال تذكير'), findsNothing);
       expect(find.byType(EditIconButton), findsNothing);
     });
 
@@ -296,6 +300,22 @@ void main() {
       await tester.tap(find.byType(EditIconButton));
       await tester.pumpAndSettle();
       expect(edits, 1);
+    });
+
+    testWidgets('offers the reminder under the record action', (tester) async {
+      var reminders = 0;
+      await pumpDetail(
+        tester,
+        detail: overdueDetail(),
+        onRecordPayment: () {},
+        onSendReminder: () => reminders++,
+      );
+
+      expect(find.text('تسجيل دفعة'), findsOneWidget);
+      expect(find.text('إرسال تذكير'), findsOneWidget);
+      await tester.tap(find.text('إرسال تذكير'));
+      await tester.pumpAndSettle();
+      expect(reminders, 1);
     });
 
     testWidgets('keeps the edit action on a settled invoice', (tester) async {
@@ -493,5 +513,43 @@ void main() {
 
     expect(find.byType(InvoiceFormPage), findsOneWidget);
     expect(find.text('Work'), findsWidgets);
+  });
+
+  testWidgets('the detail opens the reminder written from its invoice', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    await seedHome(
+      clients: clients,
+      invoices: invoices,
+      payments: payments,
+      today: dateOnly(DateTime.now()),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال تذكير'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReminderScreen), findsOneWidget);
+    expect(find.textContaining('فاتورة'), findsWidgets);
+    expect(find.textContaining('Work'), findsOneWidget);
   });
 }

@@ -16,4 +16,12 @@ abstract final class AppColors {
   static const foreground = Color(0xFF0F172A);
   static const muted = Color(0xFF475569);
   static const border = Color(0xFFE1F2ED);
+
+  /// The WhatsApp chat backdrop and outgoing bubble the reminder preview
+  /// imitates, so the user sees the message as the client will.
+  static const whatsappBackground = Color(0xFFE5DDD2);
+  static const whatsappBubble = Color(0xFFE7FFDB);
+  static const whatsappBubbleBorder = Color(0xFFC8F0B8);
+  static const whatsappText = Color(0xFF111111);
+  static const whatsappTime = Color(0xFF667781);
 }

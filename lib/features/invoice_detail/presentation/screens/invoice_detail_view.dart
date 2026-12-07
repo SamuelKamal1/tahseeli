@@ -6,6 +6,7 @@ import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/utils/text_isolation.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../home/domain/entities/invoice_status.dart';
 import '../../../home/presentation/utils/invoice_status_style.dart';
 import '../../domain/entities/invoice_detail.dart';
@@ -25,6 +26,7 @@ class InvoiceDetailView extends StatelessWidget {
     required this.onBack,
     this.onEdit,
     this.onRecordPayment,
+    this.onSendReminder,
   });
 
   final InvoiceDetail detail;
@@ -38,6 +40,9 @@ class InvoiceDetailView extends StatelessWidget {
   /// invoice.
   final VoidCallback? onRecordPayment;
 
+  /// Tapping the reminder action under the main one. Null hides it.
+  final VoidCallback? onSendReminder;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -46,6 +51,8 @@ class InvoiceDetailView extends StatelessWidget {
     final number = '${strings.invoice} ${isolate('#${detail.id}')}';
     final isPaid = status == InvoiceStatus.paid;
     final action = onRecordPayment;
+    final reminder = onSendReminder;
+    final hasBar = action != null || reminder != null;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -101,13 +108,27 @@ class InvoiceDetailView extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: action == null
+      bottomNavigationBar: !hasBar
           ? null
           : BottomActionBar(
-              child: PrimaryButton(
-                label: strings.recordPayment,
-                icon: Icons.add_rounded,
-                onPressed: action,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (action != null)
+                    PrimaryButton(
+                      label: strings.recordPayment,
+                      icon: Icons.add_rounded,
+                      onPressed: action,
+                    ),
+                  if (action != null && reminder != null)
+                    const SizedBox(height: 10),
+                  if (reminder != null)
+                    SecondaryButton(
+                      label: strings.sendReminder,
+                      icon: Icons.chat_bubble_outline_rounded,
+                      onPressed: reminder,
+                    ),
+                ],
               ),
             ),
     );

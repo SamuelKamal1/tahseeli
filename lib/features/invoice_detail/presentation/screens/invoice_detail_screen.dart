@@ -10,6 +10,8 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/load_failed_view.dart';
 import '../../../home/presentation/widgets/record_payment_sheet.dart';
 import '../../../invoice_form/presentation/screens/invoice_form_page.dart';
+import '../../../reminder/domain/entities/reminder_draft.dart';
+import '../../../reminder/presentation/screens/reminder_page.dart';
 import '../../domain/entities/invoice_detail.dart';
 import '../bloc/invoice_detail_bloc.dart';
 import '../bloc/invoice_detail_event.dart';
@@ -57,6 +59,23 @@ class InvoiceDetailScreen extends StatelessWidget {
       InvoiceDetailPaymentSubmitted(
         amountMinor: draft.amountMinor,
         paidOn: draft.paidOn,
+      ),
+    );
+  }
+
+  /// Opens the reminder for this invoice, written from its own facts.
+  void _openReminder(BuildContext context, InvoiceDetail detail) {
+    unawaited(
+      Navigator.of(context).push(
+        ReminderPage.route(
+          draft: ReminderDraft(
+            clientName: detail.clientName,
+            description: detail.description,
+            amountMinor: detail.amountMinor,
+            currency: detail.currency,
+            dueDate: detail.dueDate,
+          ),
+        ),
       ),
     );
   }
@@ -128,6 +147,9 @@ class InvoiceDetailScreen extends StatelessWidget {
           onRecordPayment: detail.isPaid
               ? null
               : () => unawaited(_recordPayment(context, detail, today)),
+          onSendReminder: detail.isPaid
+              ? null
+              : () => _openReminder(context, detail),
         );
       },
     );

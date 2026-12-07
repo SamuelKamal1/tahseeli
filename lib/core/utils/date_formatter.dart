@@ -31,6 +31,11 @@ abstract final class AppDateFormatter {
     return _toLatinDigits(DateFormat.MMMd(languageCode).format(date));
   }
 
+  /// "10:42 ص" in Arabic, "10:42 AM" in English, Latin digits in both.
+  static String time(DateTime date, String languageCode) {
+    return _toLatinDigits(DateFormat.jm(languageCode).format(date));
+  }
+
   static String _toLatinDigits(String input) {
     const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
     final buffer = StringBuffer();
