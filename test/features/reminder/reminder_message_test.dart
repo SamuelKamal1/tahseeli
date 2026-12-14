@@ -25,10 +25,71 @@ void main() {
     test('neutral fills the name, description, amount and due date', () {
       final text = message(ReminderTone.neutral, ReminderLanguage.arabic);
       expect(text, startsWith('أهلًا أحمد سامي،'));
-      expect(text, contains(isolate('"تصميم الهوية البصرية"')));
-      expect(text, contains(isolate('6,000 ج.م')));
+      expect(text, contains(isolate('«تصميم الهوية البصرية»')));
+      expect(text, contains(isolate('6,000\u00A0ج.م')));
       expect(text, contains('30 نوف'));
       expect(text, contains('تذكير إن'));
+      expect(text, isNot(contains('اتدفع')));
+    });
+
+    test('a paid invoice says what was paid and what is left', () {
+      final text = ReminderMessage.of(
+        draft: ReminderDraft(
+          clientName: 'أحمد سامي',
+          description: 'تصميم الهوية البصرية',
+          amountMinor: 600000,
+          paidMinor: 200000,
+          currency: Currency.egp,
+          dueDate: DateTime(2026, 11, 30),
+        ),
+        tone: ReminderTone.neutral,
+        language: ReminderLanguage.arabic,
+      );
+      expect(
+        text,
+        contains(
+          'بمبلغ ${isolate('6,000\u00A0ج.م')}، اتدفع منها '
+          '${isolate('2,000\u00A0ج.م')} وفاضل ${isolate('4,000\u00A0ج.م')}',
+        ),
+      );
+      expect(text, contains('بتستحق يوم 30 نوف'));
+    });
+
+    test('every tone carries the split once something was paid', () {
+      final paidDraft = ReminderDraft(
+        clientName: 'أحمد سامي',
+        description: 'تصميم',
+        amountMinor: 600000,
+        paidMinor: 100000,
+        currency: Currency.egp,
+        dueDate: DateTime(2026, 11, 30),
+      );
+      for (final tone in ReminderTone.values) {
+        final text = ReminderMessage.of(
+          draft: paidDraft,
+          tone: tone,
+          language: ReminderLanguage.arabic,
+        );
+        expect(text, contains('اتدفع منها'), reason: '$tone');
+        expect(text, contains('وفاضل'), reason: '$tone');
+      }
+    });
+
+    test('an overpaid invoice never shows a negative remainder', () {
+      final text = ReminderMessage.of(
+        draft: ReminderDraft(
+          clientName: 'أحمد',
+          description: 'تصميم',
+          amountMinor: 100000,
+          paidMinor: 150000,
+          currency: Currency.egp,
+          dueDate: DateTime(2026, 11, 30),
+        ),
+        tone: ReminderTone.neutral,
+        language: ReminderLanguage.arabic,
+      );
+      expect(text, contains(isolate('0\u00A0ج.م')));
+      expect(text, isNot(contains('-')));
     });
 
     test('gentle is warmer and firm asks about the payment', () {
@@ -81,6 +142,47 @@ void main() {
       expect(text, contains('EGP 6,000'));
       expect(text, contains('Nov 30'));
       expect(text, contains('a reminder that'));
+      expect(text, isNot(contains('paid and')));
+    });
+
+    test('a paid invoice says what was paid and what is left', () {
+      final text = ReminderMessage.of(
+        draft: ReminderDraft(
+          clientName: 'Ahmed Samy',
+          description: 'Brand identity',
+          amountMinor: 600000,
+          paidMinor: 200000,
+          currency: Currency.egp,
+          dueDate: DateTime(2026, 11, 30),
+        ),
+        tone: ReminderTone.neutral,
+        language: ReminderLanguage.english,
+      );
+      expect(
+        text,
+        contains(
+          'of EGP 6,000 has EGP 2,000 paid and EGP 4,000 left, due on Nov 30',
+        ),
+      );
+    });
+
+    test('every tone carries the split once something was paid', () {
+      final paidDraft = ReminderDraft(
+        clientName: 'Ahmed Samy',
+        description: 'Brand identity',
+        amountMinor: 600000,
+        paidMinor: 100000,
+        currency: Currency.egp,
+        dueDate: DateTime(2026, 11, 30),
+      );
+      for (final tone in ReminderTone.values) {
+        final text = ReminderMessage.of(
+          draft: paidDraft,
+          tone: tone,
+          language: ReminderLanguage.english,
+        );
+        expect(text, contains('EGP 1,000 paid and EGP 5,000 left'));
+      }
     });
 
     test('dollars keep their own label', () {

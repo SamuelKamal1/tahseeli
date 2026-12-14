@@ -27,13 +27,8 @@ class LoadInvoiceDetail {
       throw StateError('Invoice $invoiceId is not stored');
     }
 
-    var clientName = '';
-    for (final client in await _clients.getAll()) {
-      if (client.id == invoice.clientId) {
-        clientName = client.name;
-        break;
-      }
-    }
+    final client = await _clients.getById(invoice.clientId);
+    final clientName = client?.name ?? '';
 
     final payments = (await _payments.getAll())
         .where((payment) => payment.invoiceId == invoiceId)
@@ -58,6 +53,11 @@ class LoadInvoiceDetail {
       lastPaidOn: lastPaidOn,
       today: today,
     );
-    return InvoiceDetailMapper.fromHome(row, payments, today: today);
+    return InvoiceDetailMapper.fromHome(
+      row,
+      payments,
+      today: today,
+      clientWhatsapp: client?.whatsapp,
+    );
   }
 }

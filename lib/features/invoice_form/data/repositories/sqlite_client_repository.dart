@@ -16,6 +16,17 @@ class SqliteClientRepository implements ClientRepository {
   }
 
   @override
+  Future<Client?> getById(int id) async {
+    final rows = await _db.query(
+      'clients',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : ClientMapper.fromMap(rows.first);
+  }
+
+  @override
   Future<Client> add({required String name, String? whatsapp}) async {
     final id = await _db.insert('clients', {
       'name': name,

@@ -22,6 +22,15 @@ class InMemoryClientRepository implements ClientRepository {
   }
 
   @override
+  Future<Client?> getById(int id) async {
+    if (failOnGetAll) throw StateError('load failed');
+    for (final client in _clients) {
+      if (client.id == id) return client;
+    }
+    return null;
+  }
+
+  @override
   Future<Client> add({required String name, String? whatsapp}) async {
     if (failOnAdd) throw StateError('add failed');
     final client = Client(id: _nextId++, name: name, whatsapp: whatsapp);

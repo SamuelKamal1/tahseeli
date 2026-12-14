@@ -18,6 +18,9 @@ Future<void> seedHome({
   final firstOfMonth = DateTime(day.year, day.month);
 
   final ids = <String, int>{};
+  // Every seeded client has a WhatsApp number, so the reminder action has
+  // somewhere to go.
+  var number = 0;
   for (final name in [
     'أحمد سامي',
     'شركة مدار',
@@ -27,7 +30,10 @@ Future<void> seedHome({
     'كريم عادل',
     'هلا ماركتنج',
   ]) {
-    ids[name] = (await clients.add(name: name)).id;
+    ids[name] = (await clients.add(
+      name: name,
+      whatsapp: '+2010000000${++number}',
+    )).id;
   }
 
   Invoice invoice({

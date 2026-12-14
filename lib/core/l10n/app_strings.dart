@@ -119,6 +119,7 @@ class AppStrings {
   String get reminderEdited => _t('reminderEdited');
   String get reminderRestore => _t('reminderRestore');
   String get reminderDone => _t('reminderDone');
+  String get reminderOpenFailed => _t('reminderOpenFailed');
 
   /// "أهلاً سامويل، عندك 3 فواتير محتاجة متابعة" / "Hi Samuel, 3 invoices need your attention".
   String homeGreeting(int attentionCount) => _fill('homeGreeting', {
@@ -378,6 +379,7 @@ class AppStrings {
       'reminderEdited': 'الرسالة معدّلة',
       'reminderRestore': 'رجّع الأصلي',
       'reminderDone': 'تم',
+      'reminderOpenFailed': 'معرفناش نفتح واتساب، ولكن تم نسخ الرسالة',
     },
     'en': {
       'newInvoice': 'New invoice',
@@ -516,6 +518,8 @@ class AppStrings {
       'reminderEdited': 'Message edited',
       'reminderRestore': 'Restore original',
       'reminderDone': 'Done',
+      'reminderOpenFailed':
+          'Could not open WhatsApp, but the message was copied',
     },
   };
 }

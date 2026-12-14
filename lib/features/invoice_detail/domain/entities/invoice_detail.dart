@@ -20,6 +20,7 @@ class InvoiceDetail extends Equatable {
     required this.currency,
     required this.dueDate,
     required this.payments,
+    this.clientWhatsapp,
   });
 
   final int id;
@@ -30,6 +31,9 @@ class InvoiceDetail extends Equatable {
 
   /// Date only, in local time.
   final DateTime dueDate;
+
+  /// The client's WhatsApp number as stored, null when the client has none.
+  final String? clientWhatsapp;
 
   /// Newest first, the order the screen shows them in.
   final List<PaymentRecord> payments;
@@ -83,5 +87,6 @@ class InvoiceDetail extends Equatable {
     currency,
     dueDate,
     payments,
+    clientWhatsapp,
   ];
 }

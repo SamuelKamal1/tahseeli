@@ -63,15 +63,21 @@ class InvoiceDetailScreen extends StatelessWidget {
     );
   }
 
+  /// A reminder needs somewhere to go: the client's number.
+  bool _hasWhatsapp(InvoiceDetail detail) =>
+      (detail.clientWhatsapp ?? '').trim().isNotEmpty;
+
   /// Opens the reminder for this invoice, written from its own facts.
   void _openReminder(BuildContext context, InvoiceDetail detail) {
     unawaited(
       Navigator.of(context).push(
         ReminderPage.route(
+          whatsapp: detail.clientWhatsapp,
           draft: ReminderDraft(
             clientName: detail.clientName,
             description: detail.description,
             amountMinor: detail.amountMinor,
+            paidMinor: detail.paidMinor,
             currency: detail.currency,
             dueDate: detail.dueDate,
           ),
@@ -147,7 +153,7 @@ class InvoiceDetailScreen extends StatelessWidget {
           onRecordPayment: detail.isPaid
               ? null
               : () => unawaited(_recordPayment(context, detail, today)),
-          onSendReminder: detail.isPaid
+          onSendReminder: detail.isPaid || !_hasWhatsapp(detail)
               ? null
               : () => _openReminder(context, detail),
         );

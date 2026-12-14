@@ -10,6 +10,7 @@ abstract final class InvoiceDetailMapper {
     HomeInvoice invoice,
     Iterable<Payment> payments, {
     required DateTime today,
+    String? clientWhatsapp,
   }) {
     final records = payments
         .map(
@@ -44,6 +45,7 @@ abstract final class InvoiceDetailMapper {
       currency: invoice.currency,
       dueDate: invoice.dueDate,
       payments: List.unmodifiable(records),
+      clientWhatsapp: clientWhatsapp,
     );
   }
 }

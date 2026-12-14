@@ -13,6 +13,7 @@ import 'package:tahseeli/features/invoice_detail/domain/entities/invoice_detail.
 import 'package:tahseeli/features/invoice_detail/domain/entities/payment_record.dart';
 import 'package:tahseeli/features/invoice_detail/domain/mappers/invoice_detail_mapper.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/screens/invoice_detail_view.dart';
+import 'package:tahseeli/features/invoice_form/domain/entities/invoice.dart';
 import 'package:tahseeli/features/invoice_form/presentation/screens/invoice_form_page.dart';
 import 'package:tahseeli/features/reminder/presentation/screens/reminder_screen.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/widgets/edit_icon_button.dart';
@@ -551,5 +552,48 @@ void main() {
     expect(find.byType(ReminderScreen), findsOneWidget);
     expect(find.textContaining('فاتورة'), findsWidgets);
     expect(find.textContaining('Work'), findsOneWidget);
+  });
+
+  testWidgets('hides the reminder when the client has no WhatsApp number', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    final client = await clients.add(name: 'أحمد سامي');
+    final today = dateOnly(DateTime.now());
+    await invoices.save(
+      Invoice(
+        clientId: client.id,
+        amountMinor: 600000,
+        currency: Currency.egp,
+        description: 'تصميم',
+        dueDate: today.add(const Duration(days: 3)),
+        autoReminder: true,
+        createdAt: today,
+      ),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InvoiceDetailView), findsOneWidget);
+    expect(find.text('تسجيل دفعة'), findsOneWidget);
+    expect(find.text('إرسال تذكير'), findsNothing);
   });
 }

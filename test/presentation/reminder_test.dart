@@ -1,10 +1,16 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tahseeli/core/l10n/app_strings.dart';
 import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/core/theme/app_theme.dart';
 import 'package:tahseeli/features/reminder/domain/entities/reminder_draft.dart';
+import 'package:tahseeli/features/reminder/domain/entities/reminder_language.dart';
+import 'package:tahseeli/features/reminder/presentation/bloc/reminder_bloc.dart';
 import 'package:tahseeli/features/reminder/presentation/screens/reminder_screen.dart';
+
+import '../support/fake_reminder_launcher.dart';
 
 void main() {
   final draft = ReminderDraft(
@@ -15,11 +21,22 @@ void main() {
     dueDate: DateTime(2026, 11, 30),
   );
 
-  Future<List<String>> pumpReminder(
+  Future<FakeReminderLauncher> pumpReminder(
     WidgetTester tester, {
     Locale locale = const Locale('ar'),
+    String? whatsapp = '+201012345678',
+    bool openResult = true,
   }) async {
-    final sent = <String>[];
+    final launcher = FakeReminderLauncher(result: openResult);
+    final bloc = ReminderBloc(
+      draft: draft,
+      whatsapp: whatsapp,
+      launcher: launcher,
+      language: locale.languageCode == 'ar'
+          ? ReminderLanguage.arabic
+          : ReminderLanguage.english,
+    );
+    addTearDown(bloc.close);
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -33,11 +50,14 @@ void main() {
           AppStrings.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        home: ReminderScreen(draft: draft, onSend: sent.add),
+        home: BlocProvider<ReminderBloc>.value(
+          value: bloc,
+          child: const ReminderScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
-    return sent;
+    return launcher;
   }
 
   testWidgets('shows the tone, the language and the neutral Arabic message', (
@@ -57,17 +77,17 @@ void main() {
     expect(find.textContaining('تذكير إن فاتورة'), findsOneWidget);
     expect(find.textContaining('بيتضاف تلقائي'), findsOneWidget);
     expect(find.text('فتح واتساب بالرسالة'), findsOneWidget);
+    expect(find.text('اضغط على الرسالة لو عايز تعدلها'), findsOneWidget);
   });
 
   testWidgets('the firm tone rewrites the message', (tester) async {
     await pumpReminder(tester);
-    final neutral = tester.widget<Text>(find.textContaining('تذكير إن فاتورة'));
 
     await tester.tap(find.text('حازم'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('محتاج أعرف موقف الدفع'), findsOneWidget);
-    expect(find.text(neutral.data!), findsNothing);
+    expect(find.textContaining('تذكير إن فاتورة'), findsNothing);
   });
 
   testWidgets('switching the message language writes it in English', (
@@ -92,23 +112,10 @@ void main() {
     expect(find.text('Open in WhatsApp'), findsOneWidget);
   });
 
-  testWidgets('sending hands over the message on screen', (tester) async {
-    final sent = await pumpReminder(tester);
-
-    await tester.tap(find.text('لطيف'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('فتح واتساب بالرسالة'));
-    await tester.pumpAndSettle();
-
-    expect(sent, hasLength(1));
-    expect(sent.single, contains('تذكير ودّي'));
-  });
-
   testWidgets('tapping the bubble opens the message for editing', (
     tester,
   ) async {
     await pumpReminder(tester);
-    expect(find.text('اضغط على الرسالة لو عايز تعدلها'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.textContaining('تذكير إن فاتورة'));
@@ -119,8 +126,8 @@ void main() {
     expect(find.text('تم'), findsOneWidget);
   });
 
-  testWidgets('an edited message is what gets sent', (tester) async {
-    final sent = await pumpReminder(tester);
+  testWidgets('an edited message is what gets handed over', (tester) async {
+    final launcher = await pumpReminder(tester);
 
     await tester.tap(find.textContaining('تذكير إن فاتورة'));
     await tester.pumpAndSettle();
@@ -134,18 +141,16 @@ void main() {
 
     expect(find.text('الرسالة معدّلة'), findsOneWidget);
     expect(find.text('رجّع الأصلي'), findsOneWidget);
-    expect(find.text('أهلًا أحمد، فاتورتك لسه مستنية.'), findsOneWidget);
 
     await tester.tap(find.text('فتح واتساب بالرسالة'));
     await tester.pumpAndSettle();
-    expect(sent.single, 'أهلًا أحمد، فاتورتك لسه مستنية.');
+
+    expect(launcher.opened.single.message, 'أهلًا أحمد، فاتورتك لسه مستنية.');
+    expect(launcher.opened.single.whatsapp, '+201012345678');
   });
 
   testWidgets('restore brings the written message back', (tester) async {
     await pumpReminder(tester);
-    final written = tester
-        .widget<Text>(find.textContaining('تذكير إن فاتورة'))
-        .data!;
 
     await tester.tap(find.textContaining('تذكير إن فاتورة'));
     await tester.pumpAndSettle();
@@ -156,7 +161,8 @@ void main() {
     await tester.tap(find.text('رجّع الأصلي'));
     await tester.pumpAndSettle();
 
-    expect(find.text(written), findsOneWidget);
+    expect(find.text('نص تاني'), findsNothing);
+    expect(find.textContaining('تذكير إن فاتورة'), findsOneWidget);
     expect(find.text('اضغط على الرسالة لو عايز تعدلها'), findsOneWidget);
   });
 
@@ -192,5 +198,34 @@ void main() {
 
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
+  });
+
+  testWidgets('a failed open copies the message and says so', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpReminder(tester, openResult: false);
+
+    await tester.tap(find.text('فتح واتساب بالرسالة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('معرفناش نفتح واتساب، ولكن تم نسخ الرسالة'),
+      findsOneWidget,
+    );
+    expect(copied.single, contains('تذكير إن فاتورة'));
   });
 }
