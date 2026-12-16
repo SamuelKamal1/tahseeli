@@ -42,6 +42,7 @@ class InMemoryClientRepository implements ClientRepository {
 class InMemoryInvoiceRepository implements InvoiceRepository {
   final Map<int, Invoice> items = {};
   bool failOnSave = false;
+  bool failOnRemove = false;
 
   /// Above every stored id, so a seeded row is never overwritten.
   int get _nextId =>
@@ -57,6 +58,12 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
 
   @override
   Future<Invoice?> getById(int id) async => items[id];
+
+  @override
+  Future<void> remove(int id) async {
+    if (failOnRemove) throw StateError('remove failed');
+    items.remove(id);
+  }
 
   @override
   Future<List<Invoice>> getAll() async => items.values.toList();

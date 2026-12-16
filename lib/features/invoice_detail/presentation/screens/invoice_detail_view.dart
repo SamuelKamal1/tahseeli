@@ -11,6 +11,7 @@ import '../../../home/domain/entities/invoice_status.dart';
 import '../../../home/presentation/utils/invoice_status_style.dart';
 import '../../domain/entities/invoice_detail.dart';
 import '../utils/invoice_detail_text.dart';
+import '../widgets/delete_invoice_button.dart';
 import '../widgets/invoice_client_card.dart';
 import '../widgets/invoice_detail_header.dart';
 import '../widgets/invoice_remaining_card.dart';
@@ -27,6 +28,7 @@ class InvoiceDetailView extends StatelessWidget {
     this.onEdit,
     this.onRecordPayment,
     this.onSendReminder,
+    this.onDelete,
   });
 
   final InvoiceDetail detail;
@@ -42,6 +44,9 @@ class InvoiceDetailView extends StatelessWidget {
 
   /// Tapping the reminder action under the main one. Null hides it.
   final VoidCallback? onSendReminder;
+
+  /// Tapping delete at the end of the screen. Null hides it.
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +107,10 @@ class InvoiceDetailView extends StatelessWidget {
                     payments: detail.payments,
                     currency: detail.currency,
                   ),
+                  if (onDelete case final onDelete?) ...[
+                    const SizedBox(height: 12),
+                    DeleteInvoiceButton(onPressed: onDelete),
+                  ],
                 ],
               ),
             ),

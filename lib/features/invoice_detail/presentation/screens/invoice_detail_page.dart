@@ -6,6 +6,7 @@ import '../../../home/domain/usecases/record_payment.dart';
 import '../../../home/domain/usecases/undo_payment.dart';
 import '../../../invoice_form/domain/repositories/client_repository.dart';
 import '../../../invoice_form/domain/repositories/invoice_repository.dart';
+import '../../domain/usecases/delete_invoice.dart';
 import '../../domain/usecases/load_invoice_detail.dart';
 import '../bloc/invoice_detail_bloc.dart';
 import '../bloc/invoice_detail_event.dart';
@@ -21,8 +22,10 @@ class InvoiceDetailPage extends StatelessWidget {
   /// The clock the screen reads dates from. Tests pass a fixed one.
   final DateTime Function()? now;
 
-  static Route<void> route({required int invoiceId, DateTime Function()? now}) {
-    return MaterialPageRoute<void>(
+  /// The route answers true when the invoice was deleted, so the list behind
+  /// it can say so.
+  static Route<bool> route({required int invoiceId, DateTime Function()? now}) {
+    return MaterialPageRoute<bool>(
       builder: (_) => InvoiceDetailPage(invoiceId: invoiceId, now: now),
     );
   }
@@ -39,6 +42,10 @@ class InvoiceDetailPage extends StatelessWidget {
         ),
         recordPayment: RecordPayment(context.read<PaymentRepository>()),
         undoPayment: UndoPayment(context.read<PaymentRepository>()),
+        deleteInvoice: DeleteInvoice(
+          invoiceRepository: context.read<InvoiceRepository>(),
+          paymentRepository: context.read<PaymentRepository>(),
+        ),
         now: now,
       )..add(const InvoiceDetailStarted()),
       child: const InvoiceDetailScreen(),

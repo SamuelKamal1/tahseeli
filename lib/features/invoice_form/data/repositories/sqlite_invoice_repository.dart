@@ -39,6 +39,11 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   }
 
   @override
+  Future<void> remove(int id) async {
+    await _db.delete('invoices', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
   Future<List<Invoice>> getAll() async {
     final rows = await _db.query('invoices', orderBy: 'due_date ASC');
     return rows.map(InvoiceMapper.fromMap).toList();

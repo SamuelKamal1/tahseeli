@@ -24,6 +24,11 @@ final class InvoiceDetailPaymentSubmitted extends InvoiceDetailEvent {
   final DateTime paidOn;
 }
 
+/// Delete the invoice, allowed only while nothing has been paid.
+final class InvoiceDetailDeleteRequested extends InvoiceDetailEvent {
+  const InvoiceDetailDeleteRequested();
+}
+
 /// Remove a payment the user just recorded.
 final class InvoiceDetailPaymentUndoRequested extends InvoiceDetailEvent {
   const InvoiceDetailPaymentUndoRequested(this.paymentId);

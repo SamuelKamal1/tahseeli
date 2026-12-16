@@ -120,6 +120,20 @@ class AppStrings {
   String get reminderRestore => _t('reminderRestore');
   String get reminderDone => _t('reminderDone');
   String get reminderOpenFailed => _t('reminderOpenFailed');
+  String get deleteInvoice => _t('deleteInvoice');
+  String get deleteInvoiceTitle => _t('deleteInvoiceTitle');
+  String get deleteConfirm => _t('deleteConfirm');
+  String get deleteRefusedTitle => _t('deleteRefusedTitle');
+  String get deleteRefusedBody => _t('deleteRefusedBody');
+  String get deleteRefusedShort => _t('deleteRefusedShort');
+  String get invoiceDeleted => _t('invoiceDeleted');
+  String get deleteFailed => _t('deleteFailed');
+  String get gotIt => _t('gotIt');
+
+  /// "هتتمسح فاتورة #1042 لشركة مدار نهائيًا." / "This deletes invoice #1042
+  /// for شركة مدار for good."
+  String deleteInvoiceBody(String invoice, String client) =>
+      _fill('deleteInvoiceBody', {'invoice': invoice, 'client': client});
 
   /// "أهلاً سامويل، عندك 3 فواتير محتاجة متابعة" / "Hi Samuel, 3 invoices need your attention".
   String homeGreeting(int attentionCount) => _fill('homeGreeting', {
@@ -380,6 +394,17 @@ class AppStrings {
       'reminderRestore': 'رجّع الأصلي',
       'reminderDone': 'تم',
       'reminderOpenFailed': 'معرفناش نفتح واتساب، ولكن تم نسخ الرسالة',
+      'deleteInvoice': 'حذف الفاتورة',
+      'deleteInvoiceTitle': 'حذف الفاتورة؟',
+      'deleteInvoiceBody':
+          'هتتمسح {invoice} لـ{client} نهائيًا. مفيش دفعات مسجلة عليها.',
+      'deleteConfirm': 'احذف',
+      'deleteRefusedTitle': 'مش هينفع تتحذف',
+      'deleteRefusedBody': 'الفاتورة عليها دفعات مسجلة، والدفعات دي سجل للفلوس اللي اتدخلت. لو فيها غلط، عدّلها بدل ما تمسحها.',
+      'deleteRefusedShort': 'الفاتورة عليها دفعات مسجلة، فمش هتتحذف',
+      'invoiceDeleted': 'تم حذف الفاتورة',
+      'deleteFailed': 'معرفناش نحذف الفاتورة، جرب تاني',
+      'gotIt': 'تمام',
     },
     'en': {
       'newInvoice': 'New invoice',
@@ -520,6 +545,17 @@ class AppStrings {
       'reminderDone': 'Done',
       'reminderOpenFailed':
           'Could not open WhatsApp, but the message was copied',
+      'deleteInvoice': 'Delete invoice',
+      'deleteInvoiceTitle': 'Delete this invoice?',
+      'deleteInvoiceBody': 'This deletes {invoice} for {client} for good. No payments are recorded on it.',
+      'deleteConfirm': 'Delete',
+      'deleteRefusedTitle': 'This invoice cannot be deleted',
+      'deleteRefusedBody': 'Payments are recorded on this invoice, and those payments are the record of money that came in. If something is wrong, edit it instead of deleting it.',
+      'deleteRefusedShort':
+          'Payments are recorded on this invoice, so it cannot be deleted',
+      'invoiceDeleted': 'Invoice deleted',
+      'deleteFailed': 'Could not delete the invoice. Try again',
+      'gotIt': 'Got it',
     },
   };
 }

@@ -31,12 +31,15 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Opens one invoice. The detail reads the invoice itself, so Home only
-  /// passes its id and reloads when the screen closes.
+  /// passes its id and reloads when the screen closes; a deletion comes back
+  /// as true so the list can say the invoice is gone.
   Future<void> _openInvoice(BuildContext context, HomeInvoice invoice) async {
     final bloc = context.read<HomeBloc>();
-    await Navigator.of(context)
+    final deleted = await Navigator.of(context)
         .push(InvoiceDetailPage.route(invoiceId: invoice.id));
     bloc.add(const HomeReloadRequested());
+    if (deleted != true || !context.mounted) return;
+    AppSnackBar.show(context, message: AppStrings.of(context).invoiceDeleted);
   }
 
   void _showFeedback(

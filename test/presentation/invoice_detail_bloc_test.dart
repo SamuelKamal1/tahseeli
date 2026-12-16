@@ -4,6 +4,7 @@ import 'package:tahseeli/core/utils/date_only.dart';
 import 'package:tahseeli/features/home/domain/entities/payment.dart';
 import 'package:tahseeli/features/home/domain/usecases/record_payment.dart';
 import 'package:tahseeli/features/home/domain/usecases/undo_payment.dart';
+import 'package:tahseeli/features/invoice_detail/domain/usecases/delete_invoice.dart';
 import 'package:tahseeli/features/invoice_detail/domain/usecases/load_invoice_detail.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:tahseeli/features/invoice_detail/presentation/bloc/invoice_detail_event.dart';
@@ -52,6 +53,10 @@ void main() {
       ),
       recordPayment: RecordPayment(payments),
       undoPayment: UndoPayment(payments),
+      deleteInvoice: DeleteInvoice(
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+      ),
       now: () => today,
     );
   });
@@ -113,6 +118,10 @@ void main() {
         ),
         recordPayment: RecordPayment(payments),
         undoPayment: UndoPayment(payments),
+        deleteInvoice: DeleteInvoice(
+          invoiceRepository: invoices,
+          paymentRepository: payments,
+        ),
         now: () => today,
       );
       addTearDown(missing.close);
@@ -202,5 +211,48 @@ void main() {
 
     expect(state.status, InvoiceDetailStatus.ready);
     expect(state.detail?.remainingMinor, 1100000);
+  });
+
+  test('deleting an invoice with nothing paid removes it and closes', () async {
+    await ready();
+    // The seeded invoice has one payment; clear it first.
+    for (final payment in await payments.getAll()) {
+      await payments.remove(payment.id!);
+    }
+
+    bloc.add(const InvoiceDetailDeleteRequested());
+    final state = await bloc.stream.firstWhere((state) => state.isDeleted);
+
+    expect(state.isDeleted, isTrue);
+    expect(invoices.items.containsKey(1042), isFalse);
+  });
+
+  test('an invoice that holds a payment is refused and stays', () async {
+    await ready();
+
+    bloc.add(const InvoiceDetailDeleteRequested());
+    final state = await bloc.stream.firstWhere(
+      (state) =>
+          state.feedback?.kind == InvoiceDetailFeedbackKind.deleteRefused,
+    );
+
+    expect(state.isDeleted, isFalse);
+    expect(invoices.items.containsKey(1042), isTrue);
+  });
+
+  test('a delete that fails says so and keeps the invoice', () async {
+    await ready();
+    for (final payment in await payments.getAll()) {
+      await payments.remove(payment.id!);
+    }
+    invoices.failOnRemove = true;
+
+    bloc.add(const InvoiceDetailDeleteRequested());
+    final state = await bloc.stream.firstWhere(
+      (state) => state.feedback?.kind == InvoiceDetailFeedbackKind.deleteFailed,
+    );
+
+    expect(state.isDeleted, isFalse);
+    expect(invoices.items.containsKey(1042), isTrue);
   });
 }

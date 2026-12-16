@@ -17,6 +17,8 @@ import '../bloc/invoice_detail_bloc.dart';
 import '../bloc/invoice_detail_event.dart';
 import '../bloc/invoice_detail_feedback.dart';
 import '../bloc/invoice_detail_state.dart';
+import '../widgets/delete_invoice_sheet.dart';
+import '../widgets/delete_refused_sheet.dart';
 import '../widgets/invoice_detail_shell.dart';
 import 'invoice_detail_view.dart';
 
@@ -61,6 +63,19 @@ class InvoiceDetailScreen extends StatelessWidget {
         paidOn: draft.paidOn,
       ),
     );
+  }
+
+  /// Deletes the invoice once the user confirms. An invoice that holds
+  /// payments never reaches the question: the screen says why it stays.
+  Future<void> _delete(BuildContext context, InvoiceDetail detail) async {
+    final bloc = context.read<InvoiceDetailBloc>();
+    if (detail.payments.isNotEmpty) {
+      await DeleteRefusedSheet.show(context);
+      return;
+    }
+    final confirmed = await DeleteInvoiceSheet.show(context, detail);
+    if (confirmed != true || !context.mounted) return;
+    bloc.add(const InvoiceDetailDeleteRequested());
   }
 
   /// A reminder needs somewhere to go: the client's number.
@@ -117,6 +132,14 @@ class InvoiceDetailScreen extends StatelessWidget {
           message: strings.paymentFailed,
           isError: true,
         );
+      case InvoiceDetailFeedbackKind.deleteRefused:
+        AppSnackBar.show(
+          context,
+          message: strings.deleteRefusedShort,
+          isError: true,
+        );
+      case InvoiceDetailFeedbackKind.deleteFailed:
+        AppSnackBar.show(context, message: strings.deleteFailed, isError: true);
     }
   }
 
@@ -124,8 +147,16 @@ class InvoiceDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<InvoiceDetailBloc, InvoiceDetailState>(
       listenWhen: (previous, current) =>
-          previous.feedback?.id != current.feedback?.id,
-      listener: (context, state) => _showFeedback(context, state.feedback),
+          previous.feedback?.id != current.feedback?.id ||
+          previous.isDeleted != current.isDeleted,
+      listener: (context, state) {
+        if (state.isDeleted) {
+          // Back to Home with the word that the invoice is gone.
+          Navigator.of(context).pop(true);
+          return;
+        }
+        _showFeedback(context, state.feedback);
+      },
       builder: (context, state) {
         final detail = state.detail;
         final today = dateOnly(state.today ?? DateTime.now());
@@ -156,6 +187,7 @@ class InvoiceDetailScreen extends StatelessWidget {
           onSendReminder: detail.isPaid || !_hasWhatsapp(detail)
               ? null
               : () => _openReminder(context, detail),
+          onDelete: () => unawaited(_delete(context, detail)),
         );
       },
     );

@@ -163,6 +163,7 @@ void main() {
       VoidCallback? onRecordPayment,
       VoidCallback? onEdit,
       VoidCallback? onSendReminder,
+      VoidCallback? onDelete,
     }) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
@@ -184,6 +185,7 @@ void main() {
             onEdit: onEdit,
             onRecordPayment: onRecordPayment,
             onSendReminder: onSendReminder,
+            onDelete: onDelete,
           ),
         ),
       );
@@ -286,6 +288,26 @@ void main() {
       await tester.tap(find.text('تسجيل دفعة'));
       await tester.pumpAndSettle();
       expect(tapped, 1);
+    });
+
+    testWidgets('offers the delete action when there is one', (tester) async {
+      var deletes = 0;
+      await pumpDetail(
+        tester,
+        detail: overdueDetail(),
+        onRecordPayment: () {},
+        onDelete: () => deletes++,
+      );
+
+      expect(find.text('حذف الفاتورة'), findsOneWidget);
+      await tester.tap(find.text('حذف الفاتورة'));
+      await tester.pumpAndSettle();
+      expect(deletes, 1);
+    });
+
+    testWidgets('hides the delete action when there is none', (tester) async {
+      await pumpDetail(tester, detail: overdueDetail(), onRecordPayment: () {});
+      expect(find.text('حذف الفاتورة'), findsNothing);
     });
 
     testWidgets('offers the edit action when there is one', (tester) async {
@@ -595,5 +617,111 @@ void main() {
     expect(find.byType(InvoiceDetailView), findsOneWidget);
     expect(find.text('تسجيل دفعة'), findsOneWidget);
     expect(find.text('إرسال تذكير'), findsNothing);
+  });
+
+  testWidgets('deleting an invoice with nothing paid returns to Home', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    final client = await clients.add(
+      name: 'أحمد سامي',
+      whatsapp: '+201000000001',
+    );
+    final today = dateOnly(DateTime.now());
+    final stored = await invoices.save(
+      Invoice(
+        clientId: client.id,
+        amountMinor: 600000,
+        currency: Currency.egp,
+        description: 'تصميم',
+        dueDate: today.add(const Duration(days: 3)),
+        autoReminder: true,
+        createdAt: today,
+      ),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف الفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('حذف الفاتورة؟'), findsOneWidget);
+    await tester.tap(find.text('احذف'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InvoiceDetailView), findsNothing);
+    expect(find.text('تم حذف الفاتورة'), findsOneWidget);
+    expect(invoices.items.containsKey(stored.id), isFalse);
+  });
+
+  testWidgets('an invoice that holds a payment says why it stays', (
+    tester,
+  ) async {
+    final clients = InMemoryClientRepository();
+    final invoices = InMemoryInvoiceRepository();
+    final payments = InMemoryPaymentRepository();
+    final settings = InMemorySettingsRepository();
+    final client = await clients.add(
+      name: 'أحمد سامي',
+      whatsapp: '+201000000001',
+    );
+    final today = dateOnly(DateTime.now());
+    final stored = await invoices.save(
+      Invoice(
+        clientId: client.id,
+        amountMinor: 600000,
+        currency: Currency.egp,
+        description: 'تصميم',
+        dueDate: today.add(const Duration(days: 3)),
+        autoReminder: true,
+        createdAt: today,
+      ),
+    );
+    await payments.add(
+      Payment(invoiceId: stored.id!, amountMinor: 200000, paidOn: today),
+    );
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      TahseeliApp(
+        clientRepository: clients,
+        invoiceRepository: invoices,
+        paymentRepository: payments,
+        settingsRepository: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(InvoiceCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف الفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مش هينفع تتحذف'), findsOneWidget);
+    await tester.tap(find.text('تمام'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InvoiceDetailView), findsOneWidget);
+    expect(invoices.items.containsKey(stored.id), isTrue);
   });
 }
