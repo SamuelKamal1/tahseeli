@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_dimens.dart';
-import '../../../../core/money/currency.dart';
+import '../l10n/app_strings.dart';
+import '../money/currency.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 import 'currency_segment_option.dart';
 
+/// The EGP / USD switch that sits next to an amount.
 class CurrencySegment extends StatelessWidget {
   const CurrencySegment({
     super.key,

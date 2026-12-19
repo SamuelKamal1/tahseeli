@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_dimens.dart';
-import '../../../../core/utils/decimal_amount_formatter.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../utils/decimal_amount_formatter.dart';
 
 /// Numeric amount text field. Always left-to-right inside, digits are Latin.
 class AmountInput extends StatelessWidget {

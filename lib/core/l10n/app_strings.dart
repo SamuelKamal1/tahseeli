@@ -65,6 +65,36 @@ class AppStrings {
   String get homeTab => _t('homeTab');
   String get clientsTab => _t('clientsTab');
   String get contractsTab => _t('contractsTab');
+  String get newContract => _t('newContract');
+  String get contractTermsSubtitle => _t('contractTermsSubtitle');
+  String get contractTitle => _t('contractTitle');
+  String get contractTitleHint => _t('contractTitleHint');
+  String get contractCustomTerm => _t('contractCustomTerm');
+  String get previewContract => _t('previewContract');
+  String get contractPreviewSoon => _t('contractPreviewSoon');
+  String get contractDraft => _t('contractDraft');
+  String get contractSent => _t('contractSent');
+  String get contractSigned => _t('contractSigned');
+  String get noContractsYet => _t('noContractsYet');
+  String get noContractsYetHint => _t('noContractsYetHint');
+
+  /// "3 عقود" / "3 contracts".
+  String contractCount(int count) => _countPhrase(
+    count,
+    none: 'contractCountNone',
+    one: 'contractCountOne',
+    two: 'contractCountTwo',
+    few: 'contractCountFew',
+    many: 'contractCountMany',
+  );
+
+  /// "3 شروط مختارة" / "3 terms picked".
+  String contractTermsCount(int count) {
+    if (count == 0) return _t('contractTermsNone');
+    if (count == 1) return _t('contractTermsOne');
+    return _fill('contractTermsMany', {'count': '$count'});
+  }
+
   String get dueSoon => _t('dueSoon');
   String get overdue => _t('overdue');
   String get collectedThisMonth => _t('collectedThisMonth');
@@ -78,8 +108,6 @@ class AppStrings {
   String get sortByAmount => _t('sortByAmount');
   String get sortByClientName => _t('sortByClientName');
   String get emptyInvoices => _t('emptyInvoices');
-  String get comingSoon => _t('comingSoon');
-  String get contractsComingSoon => _t('contractsComingSoon');
   String get userFirstName => _t('userFirstName');
 
   String get recordPayment => _t('recordPayment');
@@ -294,6 +322,26 @@ class AppStrings {
       'homeTab': 'الرئيسية',
       'clientsTab': 'العملاء',
       'contractsTab': 'العقود',
+      'newContract': 'عقد جديد',
+      'contractTermsSubtitle': 'اختار الشروط اللي تناسب الشغلانة',
+      'contractTitle': 'اسم العقد',
+      'contractTitleHint': 'مثلاً: تصميم هوية بصرية',
+      'contractCustomTerm': 'شرط خاص بيك (عربي + إنجليزي)',
+      'previewContract': 'معاينة العقد',
+      'contractPreviewSoon': 'المعاينة هتشتغل مع الحفظ في الخطوة الجاية',
+      'contractDraft': 'مسودة',
+      'contractSent': 'متبعت للعميل',
+      'contractSigned': 'موقّع',
+      'noContractsYet': 'مفيش عقود لسه',
+      'noContractsYetHint': 'ابدأ عقد جديد، اختار شروطه، وابعته للعميل يوقّعه',
+      'contractCountNone': 'مفيش عقود',
+      'contractCountOne': 'عقد واحد',
+      'contractCountTwo': 'عقدين',
+      'contractCountFew': '{count} عقود',
+      'contractCountMany': '{count} عقد',
+      'contractTermsNone': 'مفيش شروط مختارة',
+      'contractTermsOne': 'شرط واحد مختار',
+      'contractTermsMany': '{count} شروط مختارة',
       'userFirstName': 'سامويل',
       'recordPayment': 'تسجيل دفعة',
       'invoice': 'فاتورة',
@@ -372,8 +420,6 @@ class AppStrings {
       'sortByAmount': 'الأكبر مبلغ',
       'sortByClientName': 'اسم العميل',
       'emptyInvoices': 'مفيش فواتير في الفلتر ده',
-      'comingSoon': 'قريباً',
-      'contractsComingSoon': 'شاشة العقود لسه بتتبني',
       'sendReminder': 'إرسال تذكير',
       'reminderTitle': 'رسالة تذكير',
       'reminderTone': 'نبرة الرسالة',
@@ -444,6 +490,26 @@ class AppStrings {
       'homeTab': 'Home',
       'clientsTab': 'Clients',
       'contractsTab': 'Contracts',
+      'newContract': 'New contract',
+      'contractTermsSubtitle': 'Pick the terms that fit the job',
+      'contractTitle': 'Contract title',
+      'contractTitleHint': 'e.g. Brand identity design',
+      'contractCustomTerm': 'Your own term (Arabic + English)',
+      'previewContract': 'Preview contract',
+      'contractPreviewSoon': 'Preview arrives with saving in the next step',
+      'contractDraft': 'Draft',
+      'contractSent': 'Sent to client',
+      'contractSigned': 'Signed',
+      'noContractsYet': 'No contracts yet',
+      'noContractsYetHint': 'Start a new contract, pick its terms, and send it to the client to sign',
+      'contractCountNone': 'No contracts',
+      'contractCountOne': '1 contract',
+      'contractCountTwo': '2 contracts',
+      'contractCountFew': '{count} contracts',
+      'contractCountMany': '{count} contracts',
+      'contractTermsNone': 'No terms picked',
+      'contractTermsOne': '1 term picked',
+      'contractTermsMany': '{count} terms picked',
       'userFirstName': 'Samuel',
       'recordPayment': 'Record payment',
       'invoice': 'Invoice',
@@ -522,8 +588,6 @@ class AppStrings {
       'sortByAmount': 'Largest amount',
       'sortByClientName': 'Client name',
       'emptyInvoices': 'No invoices in this filter',
-      'comingSoon': 'Coming soon',
-      'contractsComingSoon': 'The contracts screen is still being built',
       'sendReminder': 'Send reminder',
       'reminderTitle': 'Payment reminder',
       'reminderTone': 'Tone',

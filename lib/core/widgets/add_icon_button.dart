@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_dimens.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 
-/// The square + button in the clients header.
-class AddClientButton extends StatelessWidget {
-  const AddClientButton({
+/// The square + button a tab header uses to add something new.
+class AddIconButton extends StatelessWidget {
+  const AddIconButton({
     super.key,
     required this.onPressed,
     required this.tooltip,

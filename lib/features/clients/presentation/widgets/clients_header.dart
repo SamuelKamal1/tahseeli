@@ -5,7 +5,7 @@ import '../../../../core/money/currency.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
-import 'add_client_button.dart';
+import '../../../../core/widgets/add_icon_button.dart';
 
 /// "العملاء" with the client count and what is still owed, plus the add button.
 class ClientsHeader extends StatelessWidget {
@@ -61,7 +61,7 @@ class ClientsHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          AddClientButton(onPressed: onAddClient, tooltip: strings.addClient),
+          AddIconButton(onPressed: onAddClient, tooltip: strings.addClient),
         ],
       ),
     );

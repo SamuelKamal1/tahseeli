@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 /// A chevron that points toward the end of the line (right in LTR, left in RTL).
+///
+/// [Icons.chevron_right_rounded] carries `matchTextDirection`, so the framework
+/// already mirrors it for Arabic. Choosing the icon by hand would flip it twice.
 class DirectionalChevron extends StatelessWidget {
   const DirectionalChevron({super.key, this.color, this.size = 22});
 
@@ -9,11 +12,6 @@ class DirectionalChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    return Icon(
-      isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-      color: color,
-      size: size,
-    );
+    return Icon(Icons.chevron_right_rounded, color: color, size: size);
   }
 }

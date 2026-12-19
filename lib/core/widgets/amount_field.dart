@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_dimens.dart';
-import '../../../../core/widgets/field_error_text.dart';
-import '../../../../core/widgets/field_label.dart';
-import '../../../../core/money/currency.dart';
+import '../l10n/app_strings.dart';
+import '../money/currency.dart';
+import '../theme/app_dimens.dart';
 import 'amount_input.dart';
 import 'currency_segment.dart';
+import 'field_error_text.dart';
+import 'field_label.dart';
 
 /// Amount text plus currency. Owns the text controller, seeded from [initialText].
 class AmountField extends StatefulWidget {

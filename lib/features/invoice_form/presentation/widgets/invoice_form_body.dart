@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../core/widgets/amount_field.dart';
 import '../bloc/invoice_form_bloc.dart';
 import '../utils/invoice_form_error_messages.dart';
 import 'add_client_sheet.dart';
-import 'amount_field.dart';
 import 'auto_reminder_tile.dart';
 import 'client_picker_field.dart';
 import 'client_picker_result.dart';
