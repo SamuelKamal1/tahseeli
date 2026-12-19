@@ -7,16 +7,19 @@ import '../../../../core/widgets/directional_chevron.dart';
 import '../../../../core/widgets/field_label.dart';
 import '../../../../core/widgets/form_box.dart';
 
-/// The client the contract is with. Opens the client list when tapped.
+/// The client the contract is with. Opens the client list when tapped, and
+/// stays locked when the contract is made from an invoice that owns the client.
 class ContractClientField extends StatelessWidget {
   const ContractClientField({
     super.key,
     required this.clientName,
     required this.onTap,
+    this.locked = false,
   });
 
   final String? clientName;
   final VoidCallback onTap;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class ContractClientField extends StatelessWidget {
         FieldLabel(strings.client),
         FormBox(
           height: AppDimens.fieldHeight,
-          onTap: onTap,
+          onTap: locked ? null : onTap,
           child: Row(
             children: [
               Expanded(
@@ -43,7 +46,7 @@ class ContractClientField extends StatelessWidget {
                   ),
                 ),
               ),
-              const DirectionalChevron(color: AppColors.muted),
+              if (!locked) const DirectionalChevron(color: AppColors.muted),
             ],
           ),
         ),

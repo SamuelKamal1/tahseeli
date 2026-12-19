@@ -14,6 +14,7 @@ import 'payment_record.dart';
 class InvoiceDetail extends Equatable {
   const InvoiceDetail({
     required this.id,
+    required this.clientId,
     required this.clientName,
     required this.description,
     required this.amountMinor,
@@ -21,9 +22,14 @@ class InvoiceDetail extends Equatable {
     required this.dueDate,
     required this.payments,
     this.clientWhatsapp,
+    this.contractId,
+    this.contractTitle,
   });
 
   final int id;
+
+  /// The client the invoice belongs to, which is who its contracts come from.
+  final int clientId;
   final String clientName;
   final String description;
   final int amountMinor;
@@ -37,6 +43,12 @@ class InvoiceDetail extends Equatable {
 
   /// Newest first, the order the screen shows them in.
   final List<PaymentRecord> payments;
+
+  /// The contract this invoice belongs to, null while it has none.
+  final int? contractId;
+  final String? contractTitle;
+
+  bool get hasContract => contractId != null;
 
   /// Everything recorded against this invoice so far.
   int get paidMinor =>
@@ -81,6 +93,7 @@ class InvoiceDetail extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    clientId,
     clientName,
     description,
     amountMinor,
@@ -88,5 +101,7 @@ class InvoiceDetail extends Equatable {
     dueDate,
     payments,
     clientWhatsapp,
+    contractId,
+    contractTitle,
   ];
 }

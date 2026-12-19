@@ -1,4 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../contracts/domain/repositories/contract_repository.dart';
+import '../../../contracts/domain/usecases/link_contract_to_invoice.dart';
+import '../../../contracts/domain/usecases/load_linkable_contracts.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../home/domain/repositories/payment_repository.dart';
@@ -39,6 +44,7 @@ class InvoiceDetailPage extends StatelessWidget {
           invoiceRepository: context.read<InvoiceRepository>(),
           clientRepository: context.read<ClientRepository>(),
           paymentRepository: context.read<PaymentRepository>(),
+          contractRepository: context.read<ContractRepository>(),
         ),
         recordPayment: RecordPayment(context.read<PaymentRepository>()),
         undoPayment: UndoPayment(context.read<PaymentRepository>()),
@@ -46,9 +52,16 @@ class InvoiceDetailPage extends StatelessWidget {
           invoiceRepository: context.read<InvoiceRepository>(),
           paymentRepository: context.read<PaymentRepository>(),
         ),
+        linkContractToInvoice: LinkContractToInvoice(
+          context.read<ContractRepository>(),
+        ),
         now: now,
       )..add(const InvoiceDetailStarted()),
-      child: const InvoiceDetailScreen(),
+      child: InvoiceDetailScreen(
+        loadLinkableContracts: LoadLinkableContracts(
+          context.read<ContractRepository>(),
+        ),
+      ),
     );
   }
 }

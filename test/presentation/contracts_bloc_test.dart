@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/features/contracts/domain/entities/contract_draft.dart';
 import 'package:tahseeli/features/contracts/domain/usecases/load_contract_terms.dart';
+import 'package:tahseeli/features/contracts/domain/usecases/create_invoice_from_contract.dart';
 import 'package:tahseeli/features/contracts/domain/usecases/load_contracts.dart';
 import 'package:tahseeli/features/contracts/domain/usecases/save_contract.dart';
 import 'package:tahseeli/features/contracts/presentation/bloc/contracts_bloc.dart';
@@ -31,6 +32,10 @@ void main() {
     getClients: GetClients(clients),
     saveContract: SaveContract(contracts),
     addClient: AddClient(clients),
+    createInvoiceFromContract: CreateInvoiceFromContract(
+      contractRepository: contracts,
+      invoiceRepository: InMemoryInvoiceRepository(),
+    ),
   );
 
   ContractDraft draft({int clientId = 1}) => ContractDraft(

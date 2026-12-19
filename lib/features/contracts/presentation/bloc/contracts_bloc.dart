@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../invoice_form/domain/usecases/add_client.dart';
 import '../../../invoice_form/domain/usecases/get_clients.dart';
 import '../../domain/usecases/load_contract_terms.dart';
+import '../../domain/usecases/create_invoice_from_contract.dart';
 import '../../domain/usecases/load_contracts.dart';
 import '../../domain/usecases/save_contract.dart';
 import 'contracts_event.dart';
@@ -18,11 +19,15 @@ class ContractsBloc extends Bloc<ContractsEvent, ContractsState> {
     required this.getClients,
     required this.saveContract,
     required this.addClient,
-  }) : super(const ContractsState()) {
+    required this.createInvoiceFromContract,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       super(const ContractsState()) {
     on<ContractsStarted>((event, emit) => _load(emit, showSpinner: true));
     on<ContractsReloadRequested>((event, emit) => _load(emit));
     on<ContractsCreateSubmitted>(_onCreate);
     on<ContractsClientAddSubmitted>(_onAddClient);
+    on<ContractsInvoiceRequested>(_onInvoiceRequested);
   }
 
   final LoadContracts loadContracts;
@@ -30,6 +35,8 @@ class ContractsBloc extends Bloc<ContractsEvent, ContractsState> {
   final GetClients getClients;
   final SaveContract saveContract;
   final AddClient addClient;
+  final CreateInvoiceFromContract createInvoiceFromContract;
+  final DateTime Function() _now;
   int _feedbackId = 0;
 
   /// Reads everything the tab draws. The spinner is only for the first load, so
@@ -65,12 +72,13 @@ class ContractsBloc extends Bloc<ContractsEvent, ContractsState> {
   ) async {
     emit(state.copyWith(isSaving: true));
     try {
-      await saveContract(event.draft);
+      final contract = await saveContract(event.draft);
       await _load(
         emit,
         feedback: ContractsFeedback(
           id: ++_feedbackId,
           kind: ContractsFeedbackKind.created,
+          createdId: contract.id,
         ),
       );
     } catch (_) {
@@ -100,6 +108,35 @@ class ContractsBloc extends Bloc<ContractsEvent, ContractsState> {
           feedback: ContractsFeedback(
             id: ++_feedbackId,
             kind: ContractsFeedbackKind.createFailed,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onInvoiceRequested(
+    ContractsInvoiceRequested event,
+    Emitter<ContractsState> emit,
+  ) async {
+    try {
+      await createInvoiceFromContract(
+        event.contractId,
+        today: _now(),
+        dueDate: event.dueDate,
+      );
+      await _load(
+        emit,
+        feedback: ContractsFeedback(
+          id: ++_feedbackId,
+          kind: ContractsFeedbackKind.invoiceCreated,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          feedback: ContractsFeedback(
+            id: ++_feedbackId,
+            kind: ContractsFeedbackKind.invoiceFailed,
           ),
         ),
       );

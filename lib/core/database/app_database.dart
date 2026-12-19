@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// Opens the on-device SQLite database and owns its schema.
 abstract final class AppDatabase {
   static const fileName = 'tahseeli.db';
-  static const version = 3;
+  static const version = 4;
 
   /// Opens the database. Pass [path] (or [inMemoryDatabasePath]) in tests.
   static Future<Database> open({String? path, DatabaseFactory? factory}) async {
@@ -18,6 +18,7 @@ abstract final class AppDatabase {
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
+        onOpen: _repairSchema,
       ),
     );
   }
@@ -47,6 +48,7 @@ abstract final class AppDatabase {
     );
     await _createPaymentTables(db);
     await _createContractTables(db);
+    await _linkContractsToInvoices(db);
   }
 
   /// Version 2 adds payments and the settings the user owns.
@@ -57,6 +59,14 @@ abstract final class AppDatabase {
   ) async {
     if (oldVersion < 2) await _createPaymentTables(db);
     if (oldVersion < 3) await _createContractTables(db);
+    if (oldVersion < 4) await _linkContractsToInvoices(db);
+  }
+
+  /// A database whose version already says 4 can still be missing a piece if
+  /// an earlier build failed halfway. Re-running the idempotent steps costs
+  /// one read per open and keeps an older device working without a reset.
+  static Future<void> _repairSchema(Database db) async {
+    await _linkContractsToInvoices(db);
   }
 
   static Future<void> _createPaymentTables(Database db) async {
@@ -156,5 +166,36 @@ abstract final class AppDatabase {
         'is_custom': 0,
       });
     }
+  }
+
+  /// Version 4 lets an invoice point at one contract, and a contract at one
+  /// invoice: the unique index is what keeps the link one to one.
+  ///
+  /// Every step checks first, because a database can already carry the column
+  /// while its version still says 3: a build that shipped the column without
+  /// recording the upgrade leaves exactly that, and the user's data is real,
+  /// so the migration has to close the gap instead of failing on it.
+  static Future<void> _linkContractsToInvoices(Database db) async {
+    if (!await _hasColumn(db, 'invoices', 'contract_id')) {
+      await db.execute(
+        'ALTER TABLE invoices ADD COLUMN contract_id INTEGER '
+        'REFERENCES contracts(id) ON DELETE SET NULL',
+      );
+    }
+    await db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_contract '
+      'ON invoices(contract_id) WHERE contract_id IS NOT NULL',
+    );
+  }
+
+  /// True when [table] already has [column]. The table and column names are
+  /// constants from this file, never user input.
+  static Future<bool> _hasColumn(
+    Database db,
+    String table,
+    String column,
+  ) async {
+    final columns = await db.rawQuery('PRAGMA table_info($table)');
+    return columns.any((row) => row['name'] == column);
   }
 }

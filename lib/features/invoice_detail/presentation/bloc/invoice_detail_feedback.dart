@@ -9,6 +9,8 @@ enum InvoiceDetailFeedbackKind {
   paymentFailed,
   deleteRefused,
   deleteFailed,
+  contractLinked,
+  contractLinkFailed,
 }
 
 class InvoiceDetailFeedback extends Equatable {

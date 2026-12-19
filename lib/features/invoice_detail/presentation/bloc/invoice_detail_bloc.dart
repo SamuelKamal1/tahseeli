@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../home/domain/usecases/record_payment.dart';
 import '../../../home/domain/usecases/undo_payment.dart';
+import '../../../contracts/domain/usecases/link_contract_to_invoice.dart';
 import '../../domain/delete_invoice_result.dart';
 import '../../domain/usecases/delete_invoice.dart';
 import '../../domain/usecases/load_invoice_detail.dart';
@@ -18,6 +19,7 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
     required this.recordPayment,
     required this.undoPayment,
     required this.deleteInvoice,
+    required this.linkContractToInvoice,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(const InvoiceDetailState()) {
@@ -26,6 +28,7 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
     on<InvoiceDetailPaymentSubmitted>(_onPaymentSubmitted);
     on<InvoiceDetailPaymentUndoRequested>(_onPaymentUndo);
     on<InvoiceDetailDeleteRequested>(_onDelete);
+    on<InvoiceDetailContractLinkRequested>(_onContractLink);
   }
 
   /// The invoice this screen shows.
@@ -34,6 +37,7 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
   final RecordPayment recordPayment;
   final UndoPayment undoPayment;
   final DeleteInvoice deleteInvoice;
+  final LinkContractToInvoice linkContractToInvoice;
   final DateTime Function() _now;
   int _feedbackId = 0;
 
@@ -155,6 +159,34 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
           feedback: InvoiceDetailFeedback(
             id: ++_feedbackId,
             kind: InvoiceDetailFeedbackKind.paymentFailed,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onContractLink(
+    InvoiceDetailContractLinkRequested event,
+    Emitter<InvoiceDetailState> emit,
+  ) async {
+    try {
+      await linkContractToInvoice(
+        contractId: event.contractId,
+        invoiceId: invoiceId,
+      );
+      await _reload(
+        emit,
+        feedback: InvoiceDetailFeedback(
+          id: ++_feedbackId,
+          kind: InvoiceDetailFeedbackKind.contractLinked,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          feedback: InvoiceDetailFeedback(
+            id: ++_feedbackId,
+            kind: InvoiceDetailFeedbackKind.contractLinkFailed,
           ),
         ),
       );

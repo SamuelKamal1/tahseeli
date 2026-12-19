@@ -29,3 +29,16 @@ class ContractsClientAddSubmitted extends ContractsEvent {
   final String name;
   final String? whatsapp;
 }
+
+/// The user asked for the invoice this contract should produce.
+class ContractsInvoiceRequested extends ContractsEvent {
+  const ContractsInvoiceRequested({
+    required this.contractId,
+    required this.dueDate,
+  });
+
+  final int contractId;
+
+  /// The due date the user picked for the invoice.
+  final DateTime dueDate;
+}

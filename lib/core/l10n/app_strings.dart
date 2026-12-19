@@ -71,6 +71,24 @@ class AppStrings {
   String get contractTitleHint => _t('contractTitleHint');
   String get contractCustomTerm => _t('contractCustomTerm');
   String get saveContract => _t('saveContract');
+  String get makeInvoiceFromContract => _t('makeInvoiceFromContract');
+  String get makeInvoiceTitle => _t('makeInvoiceTitle');
+  String get makeInvoiceConfirm => _t('makeInvoiceConfirm');
+  String get contractInvoiceCreated => _t('contractInvoiceCreated');
+  String get contractInvoiceFailed => _t('contractInvoiceFailed');
+  String get linkContract => _t('linkContract');
+  String get noContractLinked => _t('noContractLinked');
+  String get linkContractTitle => _t('linkContractTitle');
+  String get linkContractHint => _t('linkContractHint');
+  String get contractLinked => _t('contractLinked');
+  String get contractLinkFailed => _t('contractLinkFailed');
+
+  /// "فاتورة #12" / "Invoice #12".
+  /// "فاتورة #12" / "Invoice #12", used when an invoice has no description.
+  String invoiceNumber(int id) => _fill('invoiceNumber', {'id': '$id'});
+
+  String contractInvoice(int id, String title) =>
+      _fill('contractInvoice', {'id': '$id', 'title': title});
   String get contractSaved => _t('contractSaved');
   String get saveContractFailed => _t('saveContractFailed');
   String get contractDraft => _t('contractDraft');
@@ -329,6 +347,19 @@ class AppStrings {
       'contractTitleHint': 'مثلاً: تصميم هوية بصرية',
       'contractCustomTerm': 'شرط خاص بيك (عربي + إنجليزي)',
       'saveContract': 'حفظ العقد',
+      'makeInvoiceFromContract': 'اعمل فاتورة',
+      'makeInvoiceTitle': 'فاتورة من العقد',
+      'makeInvoiceConfirm': 'اعمل الفاتورة',
+      'invoiceNumber': 'فاتورة #{id}',
+      'contractInvoice': 'فاتورة #{id}',
+      'contractInvoiceCreated': 'تم إنشاء الفاتورة من العقد',
+      'contractInvoiceFailed': 'معرفناش نعمل الفاتورة، جرب تاني',
+      'linkContract': 'اربط بعقد',
+      'noContractLinked': 'مفيش عقد مرتبط',
+      'linkContractTitle': 'اربط الفاتورة بعقد',
+      'linkContractHint': 'عقود نفس العميل اللي لسه من غير فاتورة',
+      'contractLinked': 'تم ربط الفاتورة بالعقد',
+      'contractLinkFailed': 'معرفناش نربط العقد، جرب تاني',
       'contractSaved': 'تم حفظ العقد',
       'saveContractFailed': 'معرفناش نحفظ العقد، جرب تاني',
       'contractDraft': 'مسودة',
@@ -498,6 +529,20 @@ class AppStrings {
       'contractTitleHint': 'e.g. Brand identity design',
       'contractCustomTerm': 'Your own term (Arabic + English)',
       'saveContract': 'Save contract',
+      'makeInvoiceFromContract': 'Make invoice',
+      'makeInvoiceTitle': 'Invoice from the contract',
+      'makeInvoiceConfirm': 'Make the invoice',
+      'invoiceNumber': 'Invoice #{id}',
+      'contractInvoice': 'Invoice #{id}',
+      'contractInvoiceCreated': 'Invoice created from the contract',
+      'contractInvoiceFailed': 'Could not create the invoice. Try again',
+      'linkContract': 'Link a contract',
+      'noContractLinked': 'No contract linked',
+      'linkContractTitle': 'Link this invoice to a contract',
+      'linkContractHint':
+          'The same client’s contracts that have no invoice yet',
+      'contractLinked': 'Invoice linked to the contract',
+      'contractLinkFailed': 'Could not link the contract. Try again',
       'contractSaved': 'Contract saved',
       'saveContractFailed': 'Could not save the contract. Try again',
       'contractDraft': 'Draft',

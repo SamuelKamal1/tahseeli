@@ -16,6 +16,7 @@ class ContractFormBody extends StatelessWidget {
     super.key,
     required this.clientName,
     required this.onPickClient,
+    this.isClientLocked = false,
     required this.title,
     required this.onTitleChanged,
     required this.amountText,
@@ -31,6 +32,9 @@ class ContractFormBody extends StatelessWidget {
 
   final String? clientName;
   final VoidCallback onPickClient;
+
+  /// True when the client comes from the invoice and cannot be changed here.
+  final bool isClientLocked;
   final String title;
   final ValueChanged<String> onTitleChanged;
   final String amountText;
@@ -56,7 +60,11 @@ class ContractFormBody extends StatelessWidget {
           Column(
             spacing: AppDimens.fieldGap,
             children: [
-              ContractClientField(clientName: clientName, onTap: onPickClient),
+              ContractClientField(
+                clientName: clientName,
+                onTap: onPickClient,
+                locked: isClientLocked,
+              ),
               ContractTitleField(initialText: title, onChanged: onTitleChanged),
               AmountField(
                 initialText: amountText,

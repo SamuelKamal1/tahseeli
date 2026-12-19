@@ -29,6 +29,7 @@ void main() {
 
   InvoiceDetail overdueDetail() => InvoiceDetail(
     id: 1042,
+    clientId: 1,
     clientName: 'شركة مدار',
     description: 'تطوير تطبيق',
     amountMinor: 1200000,
@@ -69,6 +70,7 @@ void main() {
     test('is due soon before the due date', () {
       final detail = InvoiceDetail(
         id: 1,
+        clientId: 1,
         clientName: 'أحمد سامي',
         description: 'تصميم',
         amountMinor: 600000,
@@ -84,6 +86,7 @@ void main() {
     test('is paid once the payments cover the amount', () {
       final detail = InvoiceDetail(
         id: 1,
+        clientId: 1,
         clientName: 'Yara Design',
         description: 'واجهة موقع',
         amountMinor: 45000,
@@ -115,20 +118,25 @@ void main() {
         );
 
     test('shows the payments newest first', () {
-      final detail = InvoiceDetailMapper.fromHome(invoice(paidMinor: 500000), [
-        Payment(
-          id: 1,
-          invoiceId: 1042,
-          amountMinor: 300000,
-          paidOn: daysFromToday(-22),
-        ),
-        Payment(
-          id: 2,
-          invoiceId: 1042,
-          amountMinor: 200000,
-          paidOn: daysFromToday(-14),
-        ),
-      ], today: today);
+      final detail = InvoiceDetailMapper.fromHome(
+        invoice(paidMinor: 500000),
+        [
+          Payment(
+            id: 1,
+            invoiceId: 1042,
+            amountMinor: 300000,
+            paidOn: daysFromToday(-22),
+          ),
+          Payment(
+            id: 2,
+            invoiceId: 1042,
+            amountMinor: 200000,
+            paidOn: daysFromToday(-14),
+          ),
+        ],
+        today: today,
+        clientId: 1,
+      );
       expect(detail.payments.map((row) => row.id), [2, 1]);
       expect(detail.paidMinor, 500000);
     });
@@ -147,6 +155,7 @@ void main() {
         ),
         const [],
         today: today,
+        clientId: 1,
       );
       expect(detail.payments, hasLength(1));
       expect(detail.payments.single.amountMinor, 300000);
@@ -222,6 +231,7 @@ void main() {
     ) async {
       final detail = InvoiceDetail(
         id: 1043,
+        clientId: 1,
         clientName: 'أحمد سامي',
         description: '   ',
         amountMinor: 600000,
@@ -239,6 +249,7 @@ void main() {
     testWidgets('says so while nothing has been paid', (tester) async {
       final detail = InvoiceDetail(
         id: 1043,
+        clientId: 1,
         clientName: 'أحمد سامي',
         description: 'تصميم هوية بصرية',
         amountMinor: 600000,
@@ -257,6 +268,7 @@ void main() {
     testWidgets('hides the action on a settled invoice', (tester) async {
       final detail = InvoiceDetail(
         id: 1044,
+        clientId: 1,
         clientName: 'Yara Design',
         description: 'واجهة موقع',
         amountMinor: 45000,
@@ -344,6 +356,7 @@ void main() {
     testWidgets('keeps the edit action on a settled invoice', (tester) async {
       final detail = InvoiceDetail(
         id: 1044,
+        clientId: 1,
         clientName: 'Yara Design',
         description: 'واجهة موقع',
         amountMinor: 45000,

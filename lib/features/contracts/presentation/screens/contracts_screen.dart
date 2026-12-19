@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/load_failed_view.dart';
+import '../../domain/entities/contract.dart';
 import '../bloc/contracts_bloc.dart';
 import '../bloc/contracts_event.dart';
 import '../bloc/contracts_feedback.dart';
 import '../bloc/contracts_state.dart';
+import '../widgets/contract_invoice_date_sheet.dart';
 import 'contract_form_page.dart';
 import 'contracts_view.dart';
 
@@ -31,6 +35,19 @@ class _ContractsScreenState extends State<ContractsScreen> {
     }
   }
 
+  /// Asks for the due date, then makes the invoice from the contract.
+  Future<void> _makeInvoice(Contract contract) async {
+    final today = DateTime.now();
+    final dueDate = await ContractInvoiceDateSheet.show(
+      context,
+      today: DateTime(today.year, today.month, today.day),
+    );
+    if (dueDate == null || !mounted) return;
+    context.read<ContractsBloc>().add(
+      ContractsInvoiceRequested(contractId: contract.id, dueDate: dueDate),
+    );
+  }
+
   void _openForm() {
     Navigator.of(context)
         .push(ContractFormPage.route(context.read<ContractsBloc>()));
@@ -42,6 +59,14 @@ class _ContractsScreenState extends State<ContractsScreen> {
     switch (feedback.kind) {
       case ContractsFeedbackKind.created:
         AppSnackBar.show(context, message: strings.contractSaved);
+      case ContractsFeedbackKind.invoiceCreated:
+        AppSnackBar.show(context, message: strings.contractInvoiceCreated);
+      case ContractsFeedbackKind.invoiceFailed:
+        AppSnackBar.show(
+          context,
+          message: strings.contractInvoiceFailed,
+          isError: true,
+        );
       case ContractsFeedbackKind.createFailed:
         AppSnackBar.show(
           context,
@@ -70,6 +95,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
         return ContractsView(
           contracts: state.contracts,
           onNewContract: _openForm,
+          onMakeInvoice: (contract) => unawaited(_makeInvoice(contract)),
         );
       },
     );

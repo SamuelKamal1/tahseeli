@@ -10,7 +10,10 @@ abstract final class InvoiceDetailMapper {
     HomeInvoice invoice,
     Iterable<Payment> payments, {
     required DateTime today,
+    required int clientId,
     String? clientWhatsapp,
+    int? contractId,
+    String? contractTitle,
   }) {
     final records = payments
         .map(
@@ -39,6 +42,7 @@ abstract final class InvoiceDetailMapper {
     records.sort((a, b) => b.paidOn.compareTo(a.paidOn));
     return InvoiceDetail(
       id: invoice.id,
+      clientId: clientId,
       clientName: invoice.clientName,
       description: invoice.description,
       amountMinor: invoice.amountMinor,
@@ -46,6 +50,8 @@ abstract final class InvoiceDetailMapper {
       dueDate: invoice.dueDate,
       payments: List.unmodifiable(records),
       clientWhatsapp: clientWhatsapp,
+      contractId: contractId,
+      contractTitle: contractTitle,
     );
   }
 }

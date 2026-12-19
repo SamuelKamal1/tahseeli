@@ -24,9 +24,9 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab.index,
         children: [
-          const HomePage(),
+          HomePage(isActive: _tab == AppTab.home),
           ClientsPage(isActive: _tab == AppTab.clients),
-          const ContractsPage(),
+          ContractsPage(isActive: _tab == AppTab.contracts),
         ],
       ),
       bottomNavigationBar: AppBottomNav(

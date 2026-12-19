@@ -12,10 +12,12 @@ class ContractsView extends StatelessWidget {
     super.key,
     required this.contracts,
     required this.onNewContract,
+    required this.onMakeInvoice,
   });
 
   final List<Contract> contracts;
   final VoidCallback onNewContract;
+  final ValueChanged<Contract> onMakeInvoice;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +41,10 @@ class ContractsView extends StatelessWidget {
                       ),
                       itemCount: contracts.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) =>
-                          ContractRow(contract: contracts[index]),
+                      itemBuilder: (context, index) => ContractRow(
+                        contract: contracts[index],
+                        onMakeInvoice: () => onMakeInvoice(contracts[index]),
+                      ),
                     ),
             ),
           ],

@@ -11,11 +11,15 @@ import '../../domain/usecases/save_usd_rate.dart';
 import '../../domain/usecases/undo_payment.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
+import '../widgets/home_tab_activator.dart';
 import 'home_screen.dart';
 
 /// Home tab: builds the bloc from the repositories the app provides.
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.isActive = true});
+
+  /// False while another tab is showing, so Home reloads when it returns.
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,7 @@ class HomePage extends StatelessWidget {
         undoPayment: UndoPayment(context.read<PaymentRepository>()),
         saveUsdRate: SaveUsdRate(context.read<SettingsRepository>()),
       )..add(const HomeStarted()),
-      child: const HomeScreen(),
+      child: HomeTabActivator(isActive: isActive, child: const HomeScreen()),
     );
   }
 }

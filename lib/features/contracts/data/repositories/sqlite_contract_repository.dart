@@ -16,9 +16,12 @@ class SqliteContractRepository implements ContractRepository {
   @override
   Future<List<Contract>> getAll() async {
     final rows = await _db.rawQuery('''
-      SELECT contracts.*, clients.name AS client_name
+      SELECT contracts.*, clients.name AS client_name,
+             invoices.id AS invoice_id,
+             invoices.description AS invoice_title
       FROM contracts
       JOIN clients ON clients.id = contracts.client_id
+      LEFT JOIN invoices ON invoices.contract_id = contracts.id
       ORDER BY contracts.created_at DESC, contracts.id DESC
     ''');
     final clauseRows = await _db.query(
@@ -67,9 +70,12 @@ class SqliteContractRepository implements ContractRepository {
     });
     final rows = await _db.rawQuery(
       '''
-      SELECT contracts.*, clients.name AS client_name
+      SELECT contracts.*, clients.name AS client_name,
+             invoices.id AS invoice_id,
+             invoices.description AS invoice_title
       FROM contracts
       JOIN clients ON clients.id = contracts.client_id
+      LEFT JOIN invoices ON invoices.contract_id = contracts.id
       WHERE contracts.id = ?
       ''',
       [id],
@@ -90,6 +96,81 @@ class SqliteContractRepository implements ContractRepository {
           textAr: row['text_ar']! as String,
           textEn: row['text_en']! as String,
           isCustom: (row['is_custom']! as int) == 1,
+        ),
+    ];
+  }
+
+  @override
+  Future<Contract?> getById(int id) async {
+    final contracts = await _selectContracts('contracts.id = ?', [id]);
+    return contracts.isEmpty ? null : contracts.first;
+  }
+
+  @override
+  Future<List<Contract>> getLinkableForClient(int clientId) => _selectContracts(
+    'contracts.client_id = ? AND invoices.id IS NULL',
+    [clientId],
+  );
+
+  @override
+  Future<Contract?> getForInvoice(int invoiceId) async {
+    final contracts = await _selectContracts('invoices.id = ?', [invoiceId]);
+    return contracts.isEmpty ? null : contracts.first;
+  }
+
+  @override
+  Future<void> link({required int contractId, required int invoiceId}) async {
+    final taken = await _db.query(
+      'invoices',
+      columns: ['id'],
+      where: 'contract_id = ?',
+      whereArgs: [contractId],
+      limit: 1,
+    );
+    if (taken.isNotEmpty) {
+      throw StateError('This contract already has an invoice');
+    }
+    final rows = await _db.update(
+      'invoices',
+      {'contract_id': contractId},
+      where: 'id = ? AND contract_id IS NULL',
+      whereArgs: [invoiceId],
+    );
+    if (rows == 0) {
+      throw StateError('This invoice already belongs to a contract');
+    }
+  }
+
+  /// Contracts with their client name and invoice id, in the list's order.
+  Future<List<Contract>> _selectContracts(
+    String where,
+    List<Object?> args,
+  ) async {
+    final rows = await _db.rawQuery('''
+      SELECT contracts.*, clients.name AS client_name,
+             invoices.id AS invoice_id,
+             invoices.description AS invoice_title
+      FROM contracts
+      JOIN clients ON clients.id = contracts.client_id
+      LEFT JOIN invoices ON invoices.contract_id = contracts.id
+      WHERE $where
+      ORDER BY contracts.created_at DESC, contracts.id DESC
+    ''', args);
+    final clauseRows = await _db.query(
+      'contract_clauses',
+      orderBy: 'contract_id ASC, position ASC',
+    );
+    final clausesByContract = <int, List<ContractClause>>{};
+    for (final row in clauseRows) {
+      clausesByContract
+          .putIfAbsent(row['contract_id']! as int, () => [])
+          .add(ContractMapper.clauseFromRow(row));
+    }
+    return [
+      for (final row in rows)
+        ContractMapper.fromRow(
+          row,
+          clauses: clausesByContract[row['id']! as int] ?? const [],
         ),
     ];
   }

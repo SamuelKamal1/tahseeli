@@ -10,6 +10,10 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/load_failed_view.dart';
 import '../../../home/presentation/widgets/record_payment_sheet.dart';
 import '../../../invoice_form/presentation/screens/invoice_form_page.dart';
+import '../../../contracts/domain/usecases/load_linkable_contracts.dart';
+import '../../../contracts/domain/entities/contract_seed.dart';
+import '../../../invoice_form/domain/entities/client.dart';
+import '../../../contracts/presentation/screens/contract_form_page.dart';
 import '../../../reminder/domain/entities/reminder_draft.dart';
 import '../../../reminder/presentation/screens/reminder_page.dart';
 import '../../domain/entities/invoice_detail.dart';
@@ -17,6 +21,7 @@ import '../bloc/invoice_detail_bloc.dart';
 import '../bloc/invoice_detail_event.dart';
 import '../bloc/invoice_detail_feedback.dart';
 import '../bloc/invoice_detail_state.dart';
+import '../widgets/contract_picker_sheet.dart';
 import '../widgets/delete_invoice_sheet.dart';
 import '../widgets/delete_refused_sheet.dart';
 import '../widgets/invoice_detail_shell.dart';
@@ -25,7 +30,47 @@ import 'invoice_detail_view.dart';
 /// Reads the state from [InvoiceDetailBloc], shows its messages and draws the
 /// invoice.
 class InvoiceDetailScreen extends StatelessWidget {
-  const InvoiceDetailScreen({super.key});
+  const InvoiceDetailScreen({super.key, required this.loadLinkableContracts});
+
+  /// Reads the contracts this invoice can be linked to.
+  final LoadLinkableContracts loadLinkableContracts;
+
+  /// Links this invoice to a contract of the same client, or starts a new
+  /// contract for that client and links it straight away.
+  Future<void> _linkContract(BuildContext context, InvoiceDetail detail) async {
+    final bloc = context.read<InvoiceDetailBloc>();
+    final candidates = await loadLinkableContracts(detail.clientId);
+    if (!context.mounted) return;
+    final choice = await ContractPickerSheet.show(
+      context,
+      contracts: candidates,
+    );
+    if (choice == null || !context.mounted) return;
+    switch (choice) {
+      case ContractPicked(:final contractId):
+        bloc.add(InvoiceDetailContractLinkRequested(contractId));
+      case NewContractRequested():
+        final newId = await Navigator.of(context).push(
+          ContractFormPage.routeFromContext(
+            context,
+            seed: ContractSeed(
+              client: Client(
+                id: detail.clientId,
+                name: detail.clientName,
+                whatsapp: detail.clientWhatsapp,
+              ),
+              title: detail.description.trim().isEmpty
+                  ? AppStrings.of(context).invoiceNumber(detail.id)
+                  : detail.description,
+              amountMinor: detail.amountMinor,
+              currency: detail.currency,
+            ),
+          ),
+        );
+        if (newId == null || !context.mounted) return;
+        bloc.add(InvoiceDetailContractLinkRequested(newId));
+    }
+  }
 
   /// Opens the form on this invoice and reloads when it closes, so an edit is
   /// on screen straight away.
@@ -138,6 +183,14 @@ class InvoiceDetailScreen extends StatelessWidget {
           message: strings.deleteRefusedShort,
           isError: true,
         );
+      case InvoiceDetailFeedbackKind.contractLinked:
+        AppSnackBar.show(context, message: strings.contractLinked);
+      case InvoiceDetailFeedbackKind.contractLinkFailed:
+        AppSnackBar.show(
+          context,
+          message: strings.contractLinkFailed,
+          isError: true,
+        );
       case InvoiceDetailFeedbackKind.deleteFailed:
         AppSnackBar.show(context, message: strings.deleteFailed, isError: true);
     }
@@ -188,6 +241,9 @@ class InvoiceDetailScreen extends StatelessWidget {
               ? null
               : () => _openReminder(context, detail),
           onDelete: () => unawaited(_delete(context, detail)),
+          onLinkContract: detail.hasContract
+              ? null
+              : () => unawaited(_linkContract(context, detail)),
         );
       },
     );

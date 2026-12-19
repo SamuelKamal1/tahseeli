@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tahseeli/features/contracts/domain/usecases/link_contract_to_invoice.dart';
 import 'package:tahseeli/core/money/currency.dart';
 import 'package:tahseeli/core/utils/date_only.dart';
 import 'package:tahseeli/features/home/domain/entities/payment.dart';
@@ -48,8 +49,12 @@ void main() {
       invoiceId: 1042,
       loadInvoiceDetail: LoadInvoiceDetail(
         invoiceRepository: invoices,
+        contractRepository: InMemoryContractRepository(),
         clientRepository: clients,
         paymentRepository: payments,
+      ),
+      linkContractToInvoice: LinkContractToInvoice(
+        InMemoryContractRepository(),
       ),
       recordPayment: RecordPayment(payments),
       undoPayment: UndoPayment(payments),
@@ -113,11 +118,15 @@ void main() {
         invoiceId: 999,
         loadInvoiceDetail: LoadInvoiceDetail(
           invoiceRepository: invoices,
+          contractRepository: InMemoryContractRepository(),
           clientRepository: clients,
           paymentRepository: payments,
         ),
         recordPayment: RecordPayment(payments),
         undoPayment: UndoPayment(payments),
+        linkContractToInvoice: LinkContractToInvoice(
+          InMemoryContractRepository(),
+        ),
         deleteInvoice: DeleteInvoice(
           invoiceRepository: invoices,
           paymentRepository: payments,

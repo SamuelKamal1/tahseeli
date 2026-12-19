@@ -18,6 +18,8 @@ abstract final class ContractMapper {
       currency: Currency.values.byName(row['currency']! as String),
       status: ContractStatus.values.byName(row['status']! as String),
       clauses: clauses,
+      invoiceId: row['invoice_id'] as int?,
+      invoiceTitle: row['invoice_title'] as String?,
     );
   }
 

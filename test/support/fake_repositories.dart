@@ -126,6 +126,9 @@ class InMemoryContractRepository implements ContractRepository {
 
   final List<Contract> _contracts;
 
+  /// What each invoice id is called, so a linked row can name its invoice.
+  final Map<int, String> invoiceTitles = {};
+
   /// What each client id is called in a contract row.
   final Map<int, String> clientNames;
   final List<ContractTerm> terms = [
@@ -184,4 +187,51 @@ class InMemoryContractRepository implements ContractRepository {
 
   /// The contract only keeps the client id, so the tests say what name to show.
   String clientNameOf(int id) => clientNames[id] ?? 'عميل $id';
+
+  @override
+  Future<Contract?> getById(int id) async {
+    for (final contract in _contracts) {
+      if (contract.id == id) return contract;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<Contract>> getLinkableForClient(int clientId) async => [
+    for (final contract in _contracts)
+      if (contract.clientId == clientId && !contract.hasInvoice) contract,
+  ];
+
+  @override
+  Future<Contract?> getForInvoice(int invoiceId) async {
+    for (final contract in _contracts) {
+      if (contract.invoiceId == invoiceId) return contract;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> link({required int contractId, required int invoiceId}) async {
+    final index = _contracts.indexWhere((c) => c.id == contractId);
+    if (index == -1) throw StateError('no such contract');
+    if (_contracts[index].hasInvoice) {
+      throw StateError('This contract already has an invoice');
+    }
+    if (_contracts.any((c) => c.invoiceId == invoiceId)) {
+      throw StateError('This invoice already belongs to a contract');
+    }
+    final c = _contracts[index];
+    _contracts[index] = Contract(
+      id: c.id,
+      clientId: c.clientId,
+      clientName: c.clientName,
+      title: c.title,
+      amountMinor: c.amountMinor,
+      currency: c.currency,
+      status: c.status,
+      clauses: c.clauses,
+      invoiceId: invoiceId,
+      invoiceTitle: invoiceTitles[invoiceId] ?? c.title,
+    );
+  }
 }

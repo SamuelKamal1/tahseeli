@@ -35,3 +35,10 @@ final class InvoiceDetailPaymentUndoRequested extends InvoiceDetailEvent {
 
   final int paymentId;
 }
+
+/// Link this invoice to a contract the user picked.
+final class InvoiceDetailContractLinkRequested extends InvoiceDetailEvent {
+  const InvoiceDetailContractLinkRequested(this.contractId);
+
+  final int contractId;
+}

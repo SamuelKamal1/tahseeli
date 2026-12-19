@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/money/currency.dart';
+import '../../../../core/utils/amount_input_text.dart';
 import '../../../../core/widgets/bottom_action_bar.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../invoice_form/domain/entities/client.dart';
@@ -11,6 +12,7 @@ import '../../../invoice_form/presentation/widgets/client_picker_result.dart';
 import '../../../invoice_form/presentation/widgets/client_picker_sheet.dart';
 import '../../domain/entities/contract_clause.dart';
 import '../../domain/entities/contract_draft.dart';
+import '../../domain/entities/contract_seed.dart';
 import '../../domain/entities/contract_term.dart';
 import '../bloc/contracts_bloc.dart';
 import '../bloc/contracts_event.dart';
@@ -21,7 +23,10 @@ import '../widgets/contract_form_header.dart';
 
 /// New contract: the client, what it is for, the amount and the clauses.
 class ContractFormScreen extends StatefulWidget {
-  const ContractFormScreen({super.key});
+  const ContractFormScreen({super.key, this.seed});
+
+  /// What the form opens with when it is started from an invoice.
+  final ContractSeed? seed;
 
   @override
   State<ContractFormScreen> createState() => _ContractFormScreenState();
@@ -29,6 +34,18 @@ class ContractFormScreen extends StatefulWidget {
 
 class _ContractFormScreenState extends State<ContractFormScreen> {
   Client? _client;
+
+  @override
+  void initState() {
+    super.initState();
+    final seed = widget.seed;
+    if (seed == null) return;
+    _client = seed.client;
+    _title = seed.title;
+    _amountText = AmountInputText.fromMinor(seed.amountMinor);
+    _currency = seed.currency;
+  }
+
   String _title = '';
   String _amountText = '';
   Currency _currency = Currency.egp;
@@ -107,8 +124,10 @@ class _ContractFormScreenState extends State<ContractFormScreen> {
       listener: (context, state) {
         final feedback = state.feedback;
         if (feedback?.kind != ContractsFeedbackKind.created) return;
-        // The list behind this form shows the message and the new contract.
-        if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+        // The caller gets the new id, so an invoice can be linked to it.
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(feedback?.createdId);
+        }
       },
       builder: (context, state) {
         return Scaffold(
@@ -125,6 +144,7 @@ class _ContractFormScreenState extends State<ContractFormScreen> {
                   child: ContractFormBody(
                     clientName: _client?.name,
                     onPickClient: () => _pickClient(state.clients),
+                    isClientLocked: widget.seed != null,
                     title: _title,
                     onTitleChanged: (value) => _title = value,
                     amountText: _amountText,

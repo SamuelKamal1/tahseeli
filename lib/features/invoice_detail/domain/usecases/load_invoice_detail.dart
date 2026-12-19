@@ -1,3 +1,4 @@
+import '../../../contracts/domain/repositories/contract_repository.dart';
 import '../../../home/domain/mappers/home_invoice_mapper.dart';
 import '../../../home/domain/repositories/payment_repository.dart';
 import '../../../invoice_form/domain/repositories/client_repository.dart';
@@ -11,13 +12,16 @@ class LoadInvoiceDetail {
     required InvoiceRepository invoiceRepository,
     required ClientRepository clientRepository,
     required PaymentRepository paymentRepository,
+    required ContractRepository contractRepository,
   }) : _invoices = invoiceRepository,
        _clients = clientRepository,
-       _payments = paymentRepository;
+       _payments = paymentRepository,
+       _contracts = contractRepository;
 
   final InvoiceRepository _invoices;
   final ClientRepository _clients;
   final PaymentRepository _payments;
+  final ContractRepository _contracts;
 
   /// Throws when the invoice is no longer stored, so the screen can say the
   /// load failed instead of showing an empty invoice.
@@ -53,11 +57,15 @@ class LoadInvoiceDetail {
       lastPaidOn: lastPaidOn,
       today: today,
     );
+    final contract = await _contracts.getForInvoice(invoiceId);
     return InvoiceDetailMapper.fromHome(
       row,
       payments,
       today: today,
+      clientId: invoice.clientId,
       clientWhatsapp: client?.whatsapp,
+      contractId: contract?.id,
+      contractTitle: contract?.title,
     );
   }
 }

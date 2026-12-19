@@ -11,6 +11,7 @@ import '../../../home/domain/entities/invoice_status.dart';
 import '../../../home/presentation/utils/invoice_status_style.dart';
 import '../../domain/entities/invoice_detail.dart';
 import '../utils/invoice_detail_text.dart';
+import '../widgets/contract_link_row.dart';
 import '../widgets/delete_invoice_button.dart';
 import '../widgets/invoice_client_card.dart';
 import '../widgets/invoice_detail_header.dart';
@@ -29,6 +30,7 @@ class InvoiceDetailView extends StatelessWidget {
     this.onRecordPayment,
     this.onSendReminder,
     this.onDelete,
+    this.onLinkContract,
   });
 
   final InvoiceDetail detail;
@@ -47,6 +49,9 @@ class InvoiceDetailView extends StatelessWidget {
 
   /// Tapping delete at the end of the screen. Null hides it.
   final VoidCallback? onDelete;
+
+  /// Shown on the contract row while this invoice has no contract.
+  final VoidCallback? onLinkContract;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +106,11 @@ class InvoiceDetailView extends StatelessWidget {
                     clientName: detail.clientName,
                     subtitle: InvoiceDetailText.clientSubtitle(detail, strings),
                     status: status,
+                  ),
+                  const SizedBox(height: 12),
+                  ContractLinkRow(
+                    detail: detail,
+                    onLink: onLinkContract ?? () {},
                   ),
                   const SizedBox(height: 12),
                   PaymentHistoryCard(

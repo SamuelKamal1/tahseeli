@@ -15,6 +15,8 @@ class Contract extends Equatable {
     required this.currency,
     required this.status,
     required this.clauses,
+    this.invoiceId,
+    this.invoiceTitle,
   });
 
   final int id;
@@ -28,6 +30,14 @@ class Contract extends Equatable {
   final ContractStatus status;
   final List<ContractClause> clauses;
 
+  /// The invoice this contract produced, null until it is turned into one.
+  final int? invoiceId;
+
+  /// What that invoice is for, so the row can name it next to its number.
+  final String? invoiceTitle;
+
+  bool get hasInvoice => invoiceId != null;
+
   @override
   List<Object?> get props => [
     id,
@@ -38,5 +48,7 @@ class Contract extends Equatable {
     currency,
     status,
     clauses,
+    invoiceId,
+    invoiceTitle,
   ];
 }

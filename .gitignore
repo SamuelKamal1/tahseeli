@@ -61,3 +61,4 @@ app.*.map.json
 0011-invoice-delete.patch
 0012-contracts-ui.patch
 0013-contracts-logic.patch
+0014-contract-invoice-link.patch
