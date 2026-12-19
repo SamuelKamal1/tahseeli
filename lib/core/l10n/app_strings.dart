@@ -70,8 +70,9 @@ class AppStrings {
   String get contractTitle => _t('contractTitle');
   String get contractTitleHint => _t('contractTitleHint');
   String get contractCustomTerm => _t('contractCustomTerm');
-  String get previewContract => _t('previewContract');
-  String get contractPreviewSoon => _t('contractPreviewSoon');
+  String get saveContract => _t('saveContract');
+  String get contractSaved => _t('contractSaved');
+  String get saveContractFailed => _t('saveContractFailed');
   String get contractDraft => _t('contractDraft');
   String get contractSent => _t('contractSent');
   String get contractSigned => _t('contractSigned');
@@ -327,8 +328,9 @@ class AppStrings {
       'contractTitle': 'اسم العقد',
       'contractTitleHint': 'مثلاً: تصميم هوية بصرية',
       'contractCustomTerm': 'شرط خاص بيك (عربي + إنجليزي)',
-      'previewContract': 'معاينة العقد',
-      'contractPreviewSoon': 'المعاينة هتشتغل مع الحفظ في الخطوة الجاية',
+      'saveContract': 'حفظ العقد',
+      'contractSaved': 'تم حفظ العقد',
+      'saveContractFailed': 'معرفناش نحفظ العقد، جرب تاني',
       'contractDraft': 'مسودة',
       'contractSent': 'متبعت للعميل',
       'contractSigned': 'موقّع',
@@ -495,8 +497,9 @@ class AppStrings {
       'contractTitle': 'Contract title',
       'contractTitleHint': 'e.g. Brand identity design',
       'contractCustomTerm': 'Your own term (Arabic + English)',
-      'previewContract': 'Preview contract',
-      'contractPreviewSoon': 'Preview arrives with saving in the next step',
+      'saveContract': 'Save contract',
+      'contractSaved': 'Contract saved',
+      'saveContractFailed': 'Could not save the contract. Try again',
       'contractDraft': 'Draft',
       'contractSent': 'Sent to client',
       'contractSigned': 'Signed',

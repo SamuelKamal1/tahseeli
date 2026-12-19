@@ -46,15 +46,18 @@ void main() {
     return invoice.id!;
   }
 
-  test('the database is at version 2 with payments and settings', () async {
-    final version = await db.getVersion();
-    expect(version, 2);
-    final tables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table'",
-    );
-    final names = tables.map((row) => row['name']).toList();
-    expect(names, containsAll(['payments', 'settings']));
-  });
+  test(
+    'the database is at the current version with payments and settings',
+    () async {
+      final version = await db.getVersion();
+      expect(version, AppDatabase.version);
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      );
+      final names = tables.map((row) => row['name']).toList();
+      expect(names, containsAll(['payments', 'settings']));
+    },
+  );
 
   test('payments are stored, listed oldest first and removed', () async {
     final invoiceId = await storedInvoice();

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_dimens.dart';
-import '../../domain/entities/contract_summary.dart';
+import '../../domain/entities/contract.dart';
 import '../widgets/contract_row.dart';
 import '../widgets/contracts_empty_view.dart';
 import '../widgets/contracts_header.dart';
@@ -14,7 +14,7 @@ class ContractsView extends StatelessWidget {
     required this.onNewContract,
   });
 
-  final List<ContractSummary> contracts;
+  final List<Contract> contracts;
   final VoidCallback onNewContract;
 
   @override

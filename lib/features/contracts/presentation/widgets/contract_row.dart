@@ -6,7 +6,7 @@ import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/utils/text_isolation.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../domain/entities/contract_status.dart';
-import '../../domain/entities/contract_summary.dart';
+import '../../domain/entities/contract.dart';
 import 'contract_avatar.dart';
 import 'contract_status_chip.dart';
 
@@ -14,7 +14,7 @@ import 'contract_status_chip.dart';
 class ContractRow extends StatelessWidget {
   const ContractRow({super.key, required this.contract, this.onTap});
 
-  final ContractSummary contract;
+  final Contract contract;
 
   /// Opens the contract. Left empty until the contract screen exists.
   final VoidCallback? onTap;

@@ -5,6 +5,11 @@ import 'package:tahseeli/features/invoice_form/domain/entities/client.dart';
 import 'package:tahseeli/features/invoice_form/domain/entities/invoice.dart';
 import 'package:tahseeli/features/invoice_form/domain/repositories/client_repository.dart';
 import 'package:tahseeli/features/invoice_form/domain/repositories/invoice_repository.dart';
+import 'package:tahseeli/features/contracts/domain/entities/contract.dart';
+import 'package:tahseeli/features/contracts/domain/entities/contract_draft.dart';
+import 'package:tahseeli/features/contracts/domain/entities/contract_status.dart';
+import 'package:tahseeli/features/contracts/domain/entities/contract_term.dart';
+import 'package:tahseeli/features/contracts/domain/repositories/contract_repository.dart';
 
 class InMemoryClientRepository implements ClientRepository {
   InMemoryClientRepository([List<Client> initial = const []])
@@ -109,4 +114,74 @@ class InMemorySettingsRepository implements SettingsRepository {
 
   @override
   Future<void> remove(String key) async => values.remove(key);
+}
+
+/// Contracts held in memory, with the same five suggested clauses the app seeds.
+class InMemoryContractRepository implements ContractRepository {
+  InMemoryContractRepository({
+    List<Contract>? contracts,
+    Map<int, String> clientNames = const {},
+  }) : _contracts = [...?contracts],
+       clientNames = {...clientNames};
+
+  final List<Contract> _contracts;
+
+  /// What each client id is called in a contract row.
+  final Map<int, String> clientNames;
+  final List<ContractTerm> terms = [
+    const ContractTerm(
+      id: '1',
+      textAr: 'يتم الدفع خلال 15 يوم من تسليم العمل',
+      textEn: 'Payment is due within 15 days of delivery',
+    ),
+    const ContractTerm(
+      id: '2',
+      textAr: 'دفعة مقدمة 50% قبل بدء العمل',
+      textEn: '50% is paid upfront before the work starts',
+    ),
+    const ContractTerm(
+      id: '3',
+      textAr: 'التعديلات تشمل 3 جولات، وأي تعديل إضافي بيتسعّر لوحده',
+      textEn:
+          'Revisions cover 3 rounds, and any extra round is priced on its own',
+    ),
+  ];
+
+  bool failOnAdd = false;
+  bool failOnRead = false;
+  int _nextId = 100;
+
+  List<Contract> get stored => List.unmodifiable(_contracts);
+
+  @override
+  Future<List<Contract>> getAll() async {
+    if (failOnRead) throw Exception('read failed');
+    return List.unmodifiable(_contracts);
+  }
+
+  @override
+  Future<List<ContractTerm>> getTerms() async {
+    if (failOnRead) throw Exception('read failed');
+    return List.unmodifiable(terms);
+  }
+
+  @override
+  Future<Contract> add(ContractDraft draft) async {
+    if (failOnAdd) throw Exception('add failed');
+    final contract = Contract(
+      id: _nextId++,
+      clientId: draft.clientId,
+      clientName: clientNameOf(draft.clientId),
+      title: draft.title,
+      amountMinor: draft.amountMinor,
+      currency: draft.currency,
+      status: ContractStatus.draft,
+      clauses: draft.clauses,
+    );
+    _contracts.insert(0, contract);
+    return contract;
+  }
+
+  /// The contract only keeps the client id, so the tests say what name to show.
+  String clientNameOf(int id) => clientNames[id] ?? 'عميل $id';
 }

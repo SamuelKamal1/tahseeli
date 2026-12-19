@@ -27,6 +27,7 @@ void main() {
         invoiceRepository: invoices,
         paymentRepository: payments,
         settingsRepository: settings,
+        contractRepository: InMemoryContractRepository(),
       ),
     );
     await tester.pumpAndSettle();
